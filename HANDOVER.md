@@ -1,0 +1,533 @@
+# Übergabe: DeathPer – Daten erweitern
+
+Stand: 9. Dezember 2026 (nach Runde 3). Dieses Dokument beschreibt, wie man Produkte, Giftstoffe, Quellen,
+Orte, Gefahren, Wildtiere und Ereignisse ergänzt, und was dabei zu beachten ist.
+
+---
+
+## 1. Projekt in Kürze
+
+**DeathPer – Tote pro Produkt.** Ein Kunstprojekt für Menschen mit düsterer Neugier. Die App
+rechnet Todesfälle in Lieferketten und bei der Nutzung auf einzelne Produkte um („1 Toter pro
+320.000 Karat“) und zeigt auf einem Globus die gefährlichsten Orte der Erde.
+
+| | |
+|---|---|
+| Stack | React 19, Vite 8, TypeScript 7, Tailwind CSS v4, shadcn/ui (Variante **Base UI**, nicht Radix), React Router 7, d3-geo + world-atlas |
+| Start | `npm run dev` (Port 5173) |
+| Prüfen | `npm run check:data` (Datenkonsistenz), `npm run build` (inkl. Typprüfung) und `npm run lint` |
+| Sprache | Gesamte Oberfläche und alle Daten auf **Deutsch** |
+| Git | GitHub `brendlers/deathper`, Branch `main`; jeder Push baut GitHub Pages (`.github/workflows/pages.yml`) |
+
+**Seiten:** Startseite `/` (ASCII-Totenkopf, Kennzahlen, Globus) · Entdecken `/entdecken`
+(Tag-Auswahl + Produktkarten) · Produktseite (Rechner, Ursachenanalyse, Todesursachen,
+Gefahrstoffhinweise) · Vergleich · Globus (Ebenen: Gefährliche Orte, Rohstoffe, Wildtiere,
+Drogen, Pestizide, Sprengstoffe) · Sprengstoffe `/sprengstoffe` · Methodik · Quellen
+
+**Startseite (7. Dezember 2026):** Eigene Seite ohne Sidebar (`src/pages/LandingPage.tsx`).
+Der Totenkopf ist ein Signed Distance Field, das per Raymarching in Zeichen gerendert wird
+(`src/lib/skull.ts`, ohne DOM, auch in Node testbar). `src/components/AsciiSkull.tsx` steuert
+die Animation: Der Kopf dreht sich zum Mauszeiger, die Augen glühen bei Nähe, ein Klick lässt
+den Kiefer klappern; ohne Zeiger pendelt er langsam. Höchstens 5.200 Zeichenzellen bei 30 fps,
+Pause außerhalb des Sichtbereichs, bei „Bewegung reduzieren“ nur Neuzeichnen bei
+Zeigerbewegung. Der Globus kommt als `LandingGlobe` (Lazy-Chunk) auf die Seite; ein Klick auf
+einen Ort öffnet `/globus?ort=…`. Kennzahlen werden aus den Daten gezählt. Entdecken liegt
+jetzt unter `/entdecken` (Tag-Links: `/entdecken?tags=…`).
+
+**Wichtig:** `BrowserRouter` läuft mit `useTransitions={false}` (`src/main.tsx`). Mit
+`startTransition` hatten die Updates von Totenkopf und Globusdrehung in jedem Frame Vorrang vor
+dem Seitenwechsel, und Links auf der Startseite reagierten erst nach Sekunden. Der Globus dreht
+sich außerdem nur, solange er im Bild ist.
+
+**Aktueller Datenbestand:** 37 Produkte, 31 Orte auf dem Globus, 81 Länderprofile in 3 Themen
+(Drogen, Pestizide, Sprengstoffe), 108 Abbau- und Industriestandorte, 23 Tierarten an 120 Orten,
+25 Sprengstoffe einzeln, 97 Quellen.
+
+**Runde 3 (9. Dezember 2026):**
+- **Globus-Ebene „Rohstoffe“:** 108 Standorte für Gold, Silber, Diamanten und Seltene Erden:
+  industrieller Bergbau, Kleinbergbau und illegaler Abbau sowie Verarbeitung, Handel und Industrie
+  (Raffinerien, Schleifereien, Börsen, Magnetwerke, Elektroschrott). Die Form des Markers zeigt
+  den Rohstoff, die Farbe die Art, ein Ring einen stillgelegten, historischen oder geplanten
+  Standort.
+- **Globus-Ebene „Wildtiere“:** 23 Tierarten mit Toten pro Jahr, Mechanismus (Angriff, Gift,
+  Krankheitsüberträger, Unfall) und 120 konkreten Orten, also wo Bären, Wölfe, Tiger, Löwen,
+  Krokodile und andere gefährlich sind. „Rehe mit Tollwut“ gibt es als Gefahr praktisch nicht:
+  Hirsche und Rehe töten durch Wildunfälle und als Zeckenwirte. Tollwut steht bei Hunden,
+  Fledermäusen und bei Füchsen, Waschbären und Schakalen.
+- **Seite „Sprengstoffe“:** 25 Explosivstoffe einzeln, als Übersicht nach Typ (Initial-,
+  brisanter Sprengstoff, Treibmittel, pyrotechnischer Satz) × Nutzung (Militär, Zivil,
+  Pyrotechnik, improvisiert). Je Stoff: typische Nutzung, Hersteller, Einsatzregionen,
+  Unglücke und Anschläge, UN-Klasse und CLP-Einstufung.
+- **Neue Produkte:** Silber und Seltene Erden (`products-bergbau.ts`).
+- **Querverweise:** Produktseiten zeigen „Stoffe in dieser Gruppe“ (Sprengstoffe) und
+  „Abbaugebiete und Industrie auf dem Globus“ (Rohstoffe).
+
+**Runde 2 (6. Dezember 2026):** Drogen Heroin, Amphetamin, Methamphetamin, Ketamin, Cannabis;
+Kokain mit Gefahrenhinweisen; Pestizide in 9 Wirkstoffe aufgeschlüsselt; Globus mit Länderebenen
+für regionale Unterschiede; Orte Catatumbo und Shan-Staat; Datenprüfung `check:data`;
+Globus-Seite wird per `React.lazy` nachgeladen. Danach: Fentanyl; Kategorie „Sprengstoffe“ mit
+Militärsprengstoff (Beispielstoff TNT), Industriesprengstoff, Feuerwerk und Ammoniumnitrat
+(verschoben aus „Chemikalien“); 7 weitere Länder in der Ebene Sprengstoffe.
+
+---
+
+## 2. Wo die Daten liegen
+
+Alle Inhalte sind TypeScript-Dateien in `src/data/`. Es gibt keine Datenbank und kein Backend.
+Tags, Sidebar, Vergleichstabelle, Filter und Quellenverwendung werden automatisch aus den Daten
+erzeugt. Ein neuer Eintrag in der richtigen Datei genügt.
+
+| Datei | Inhalt |
+|---|---|
+| `src/data/types.ts` | Datenmodell für Produkte, Todesursachen, Einheiten, GHS-Gefahren, Quellen |
+| `src/data/products.ts` | Erste 8 Produkte (Diamant, Gold, Kobalt, Kokain, Alkohol, Tabak, Methanol, Ammoniumnitrat) und Zusammenführung aller Produkte |
+| `src/data/products-erweitert.ts` | 9 weitere Produkte (Strom ×5, Straßenverkehr, Salz, Asbest, Pestizide gesamt) |
+| `src/data/products-drogen.ts` | Heroin, Amphetamin, Methamphetamin, Ketamin, Cannabis |
+| `src/data/products-sprengstoffe.ts` | Militärsprengstoff, Industriesprengstoff, Feuerwerk (Ammoniumnitrat bleibt in `products.ts`) |
+| `src/data/products-pestizide.ts` | 9 Pestizid-Wirkstoffe mit `groupId: "pestizide"`, Helfer `pestizid()` und amtliche P-Sätze als Konstanten |
+| `src/data/products-bergbau.ts` | Silber, Seltene Erden |
+| `src/data/regions.ts` | Themen, Kategorien und Länderprofile für die Länderebenen des Globus |
+| `src/data/mines.ts` | Rohstoffe (`COMMODITIES`), Standortarten (`SITE_KINDS`) und Abbau- und Industriestandorte (`MINING_SITES`) |
+| `src/data/animals.ts` | Tierarten (`ANIMALS`) mit Toten pro Jahr und Orte (`ANIMAL_SITES`) |
+| `src/data/explosives.ts` | Sprengstoffe einzeln (`EXPLOSIVES`) mit Typ, Nutzung, Regionen und GHS-Einstufung |
+| `scripts/check-data.ts` | Datenprüfung (IDs, Spannen, Quellen, Einheiten, Länder-IDs, CLP-Vorrangregel) |
+| `src/data/causes.ts` | Die 5 Ursachenkategorien und ihre Diagrammfarben |
+| `src/data/sources.ts` | Quellenkatalog |
+| `src/data/hotspots.ts` | Orte für den Globus und die 9 Gefahrenkategorien |
+| `src/lib/calc.ts` | Rechenlogik (nur ändern, wenn sich die Methodik ändert) |
+
+Für eine größere Datenmenge lohnt es sich, Produkte in mehrere Dateien aufzuteilen, z. B.
+`products-chemikalien.ts`, `products-drogen.ts`. Jede neue Datei muss in `products.ts` in das
+Array `PRODUCTS` aufgenommen werden.
+
+---
+
+## 3. Rezepte
+
+### 3.1 Produkt hinzufügen
+
+Rechenprinzip: **Tote pro Einheit = Tote pro Jahr ÷ Weltproduktion pro Jahr**. Beide Werte
+müssen sich auf denselben Zeitraum und dieselbe Menge beziehen.
+
+```ts
+{
+  id: "quecksilber",                 // URL: /produkt/quecksilber, nur Kleinbuchstaben
+  name: "Quecksilber",
+  category: "Chemikalien",           // Gruppierung in der Sidebar; neue Kategorie = einfach neuer Name
+  tags: ["Chemikalie", "Gefahrstoff", "Giftig", "Bergbau"],  // vorhandene Tags wiederverwenden
+  summary: "Zwei bis drei Sätze, sachlich, ohne Wertung.",
+  baseUnit: "kg",                    // Einheit von annualVolume
+  annualVolume: { low: 3_000_000, best: 3_500_000, high: 4_000_000 },  // in baseUnit pro Jahr
+  volumeLabel: "Weltweiter Verbrauch",
+  volumeSourceIds: ["unep-mercury"],
+  units: [
+    { id: "g", label: "Gramm", factor: 0.001 },           // factor = wie viele baseUnit
+    { id: "thermo", label: "Fieberthermometer (≈ 1 g)", factor: 0.001, note: "Alte Glasthermometer" },
+    { id: "kg", label: "Kilogramm", factor: 1 },
+  ],
+  defaultUnitId: "g",
+  deaths: [
+    {
+      id: "hg-asgm",                   // eindeutig innerhalb des Produkts
+      phase: "beschaffung",            // "beschaffung" | "nutzung"
+      label: "Vergiftung im Kleingoldbergbau",
+      cause: "umwelt",                 // Hauptursache, siehe unten
+      contributing: ["arbeitsunfall"], // optional: begünstigende Ursachen
+      perYear: { low: 0, best: 0, high: 0 },  // oder null, wenn bekannt, aber nicht bezifferbar
+      region: "Indonesien, Ghana, Peru",
+      note: "Optional: Einschränkungen zur Zahl",
+      sourceIds: ["unep-mercury"],
+    },
+  ],
+  hazards: { /* nur für Stoffe, siehe 3.2 */ },
+  extraction: { /* optional, nur Bergbau: bewegtes Gestein pro baseUnit in Tonnen */ },
+  confidence: "niedrig",             // "sehr-niedrig" | "niedrig" | "mittel" | "hoch"
+  notes: ["Hinweise zur Datenlage, werden unten auf der Produktseite gezeigt"],
+}
+```
+
+**Ursachenkategorien** (`cause`, feste Liste in `causes.ts`):
+
+| id | Bedeutung | Beispiel |
+|---|---|---|
+| `produktgefahr` | Das Produkt selbst tötet | Überdosis, Vergiftung, Explosion, Krebs durch Rauchen |
+| `arbeitsunfall` | Unfall bei Abbau, Herstellung, Transport | Grubeneinsturz, Sturz vom Windrad |
+| `kriminalitaet` | Beschaffungskriminalität | Kartellgewalt, Banden im illegalen Goldabbau |
+| `gewalt` | Bewaffneter Konflikt, Anschlag, Übergriff | Milizen in Diamantenfeldern, Sprengstoffanschlag |
+| `umwelt` | Langzeitbelastung | Feinstaub, Quecksilber, Asbeststaub |
+
+Regel für die Hauptursache: **Was tötet direkt?** Was den Tod nur auslöst, kommt in
+`contributing`. Beispiel Methanol in gepanschtem Schnaps: `cause: "produktgefahr"`,
+`contributing: ["kriminalitaet"]`. Die Ursachenanalyse wertet beides getrennt aus.
+
+**Checkliste Produkt**
+
+- [ ] `annualVolume` und alle `units[].factor` in derselben `baseUnit`
+- [ ] Jede Zahl ist eine Spanne; `best` liegt zwischen `low` und `high`
+- [ ] Bekannte, aber nicht bezifferbare Ursachen als `perYear: null` aufnehmen, nicht weglassen
+- [ ] Keine Doppelzählung mit anderen Produkten; sonst in `notes` erklären, wo gezählt wird
+      (Beispiel: Methanol-Vergiftungen zählen bei Methanol, nicht bei Alkohol)
+- [ ] Wenn Tote und Menge aus verschiedenen Zeiträumen stammen (Asbest: Latenz 20–50 Jahre),
+      die passende Menge wählen und in `notes` begründen
+- [ ] Jede `sourceId` existiert in `sources.ts`
+- [ ] `confidence` ehrlich setzen
+
+### 3.2 Giftstoff, Pestizid oder Chemikalie mit Gefahrenhinweisen
+
+Das Feld `hazards` erzeugt auf der Produktseite den Bereich „Gefahren- und Sicherheitshinweise“.
+
+```ts
+hazards: {
+  signalWord: "Gefahr",                     // "Gefahr" oder "Achtung"
+  pictograms: ["GHS06", "GHS08", "GHS09"],
+  h: [{ code: "H330", text: "Lebensgefahr bei Einatmen." }],
+  p: [{ code: "P260", text: "Dampf nicht einatmen." }],
+  basis: "Harmonisierte Einstufung nach CLP-Verordnung, Anhang VI",
+  sourceIds: ["echa-cl", "gestis"],
+}
+```
+
+- **Wortlaut:** H- und P-Sätze immer im amtlichen deutschen Wortlaut übernehmen. Am einfachsten
+  aus der GESTIS-Stoffdatenbank (gestis.dguv.de) oder dem ECHA C&L-Verzeichnis. Nicht frei
+  formulieren. Der amtliche Platzhalter „…“ darf sinnvoll gefüllt werden („Schädigt die Organe
+  (Lunge) …“).
+- **`basis`:** Harmonisierte Einstufung (CLP Anhang VI) bevorzugen. Gibt es keine, das so
+  angeben („Übliche Selbsteinstufung der Hersteller“).
+- **Piktogramme:** GHS01–GHS09 sind in `HazardPanel.tsx` mit Lucide-Symbolen nachgebildet.
+  CLP-Vorrangregeln beachten: Ist GHS06 (Totenkopf) gesetzt, entfällt GHS07 (Ausrufezeichen).
+- **Signalwort:** Hat irgendeine Einstufung „Gefahr“, gilt „Gefahr“.
+- **Stoffgruppen** (wie „Pestizide“): einen typischen Beispielstoff wählen und das in `basis` und
+  `notes` klar sagen.
+
+**Was hinein darf und was nicht:** Stoffnamen, Einstufungen, H-/P-Sätze, Verbotsstatus und
+Opferzahlen ja, denn das steht auf jedem Etikett und in jeder Statistik. Nicht aufnehmen:
+tödliche Dosen, Herstellung, Beschaffungswege, Wirkungsverläufe als Anleitung. Bei Stoffen, die
+vor allem bei Suiziden eine Rolle spielen, nur aggregierte Zahlen zeigen und wie bei Pestiziden
+einen Hinweis auf wirksame Prävention (z. B. Verbote) geben. Der Hinweis auf die
+TelefonSeelsorge im Footer bleibt stehen.
+
+### 3.2a Sammelgruppe und Einzelstoffe (`groupId`)
+
+Wenn ein Produkt eine Summe ist (`pestizide` = „Pestizide gesamt“) und Einzelstoffe daraus
+eigene Seiten bekommen, erhalten die Einzelstoffe `groupId: "<id der Gruppe>"`. Dann:
+
+- zeigt die Gruppenseite die Tabelle „Einzelne Wirkstoffe“,
+- zeigen Einzelseite und Vergleich „in … enthalten“,
+- gilt: Einzelwerte sind Anteile und werden **nicht** zur Gruppe addiert. Die Summe steht bei der Gruppe.
+
+Die Aufteilung der Pestizidtoten auf Wirkstoffe ist eine redaktionelle Größenordnung; keine Quelle
+liefert sie weltweit. Atrazin und Mancozeb haben nur unbezifferte Einträge (Karte zeigt „–“).
+
+**GHS-Daten abrufen:** PubChem liefert pro Stoff die harmonisierte CLP-Einstufung
+(Quelle „Regulation (EC) No 1272/2008“) und die gemeldeten ECHA-Selbsteinstufungen mit Anteilen:
+`https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/data/compound/<CID>/JSON?heading=GHS+Classification`.
+Die P-Codes dort folgen dem neueren UN-GHS (z. B. P317); in den Daten stehen die P-Sätze nach
+CLP Anhang IV im amtlichen deutschen Wortlaut. Bei Drogen gibt es keine harmonisierte Einstufung:
+übernommen wird die Mehrheit der ECHA-Meldungen für die übliche Straßenform (z. B. Hydrochlorid),
+mit Anteil in `basis`.
+
+### 3.3 Quelle hinzufügen
+
+1. Eintrag in `SOURCES` in `src/data/sources.ts`:
+   ```ts
+   { id: "msha", title: "Mining Fatality Reports", publisher: "U.S. Mine Safety and Health Administration",
+     url: "https://www.msha.gov/", kind: "statistik", description: "Ein Satz, wofür die Quelle taugt." }
+   ```
+   `kind`: `statistik` · `bericht` · `datenbank` · `gefahrstoff` · `aggregator`
+2. Optional in `GROUPS` in `src/pages/SourcesPage.tsx` einer Gruppe zuordnen. Nicht zugeordnete
+   Quellen erscheinen automatisch unter „Weitere“.
+3. Die `id` in Produkten (`volumeSourceIds`, `deaths[].sourceIds`, `hazards.sourceIds`) oder
+   Orten (`sourceIds`) verwenden. „Verwendet bei“ auf der Quellenseite füllt sich automatisch.
+
+**Wichtig:** Nur echte, aufrufbare URLs eintragen und jede neue URL vor dem Speichern öffnen.
+Bisher verlinken die Quellen meist auf die Einstiegsseite der Organisation, nicht auf die
+konkrete Tabelle; siehe offene Punkte.
+
+### 3.4 Ort auf dem Globus hinzufügen
+
+Eintrag in `HOTSPOTS` in `src/data/hotspots.ts`:
+
+```ts
+{
+  id: "hpakant",
+  name: "Jademinen von Hpakant",
+  country: "Myanmar",
+  countryIds: ["104"],              // ISO-3166 numerisch als String, so wie in world-atlas
+  lat: 25.61, lon: 96.31,
+  severity: 4,                      // 1 gering · 2 erhöht · 3 hoch · 4 sehr hoch · 5 extrem
+  summary: "Zwei bis drei Sätze.",
+  dangers: [
+    { type: "bergbau", label: "Erdrutsche auf Abraumhalden", detail: "Ein Satz mit Fakt.", level: 3 },
+    { type: "krieg", label: "Bürgerkrieg", detail: "…", level: 2 },
+  ],
+  productIds: ["jade"],             // optional: verlinkt auf Produktseiten
+  sourceIds: ["acled"],
+}
+```
+
+- **Länder-ID nachschlagen** (für die Hervorhebung der Landfläche):
+  ```bash
+  node -e "const w=require('world-atlas/countries-110m.json');for(const g of w.objects.countries.geometries)if(/myan/i.test(g.properties.name))console.log(g.properties.name,g.id)"
+  ```
+  Kleine Inselstaaten fehlen in der 110m-Karte (z. B. Marshallinseln); dann `countryIds: []`.
+- **`severity`** ist die Gesamtgefahr des Ortes für Menschen, die sich dort aufhalten.
+  **`level`** (1 vorhanden · 2 erheblich · 3 extrem) bewertet die einzelne Gefahr.
+- Ein Ort darf mehrere Gefahren derselben Kategorie haben (Sinaloa: Kartellkrieg + Verschwundene).
+- Bei Kriegs- und Krisengebieten keine zeitgebundenen Aussagen wie „derzeit“ ohne Jahr.
+
+**Gefahrenkategorien** (`type`): `strahlung` · `krieg` · `blindgaenger` · `kriminalitaet` ·
+`tiere` · `natur` · `krankheit` · `chemie` · `bergbau`
+
+**Neue Kategorie anlegen:** `DangerId` und `DANGERS` in `hotspots.ts` erweitern, mit einem
+Lucide-Symbol. Prüfen, ob das Symbol existiert:
+```bash
+node -e "const l=require('lucide-react');for(const n of ['Waves','Flame','Snowflake'])console.log(n,n in l)"
+```
+Die Kategorien werden nur über Symbol und Text unterschieden, nicht über Farbe. Das ist Absicht,
+damit die Punkte auf dem Globus eindeutig bleiben.
+
+### 3.4a Länderebene auf dem Globus (regionale Unterschiede)
+
+Der Globus hat sechs Ebenen: „Gefährliche Orte“, „Rohstoffe“ und „Wildtiere“ (Punkte, siehe
+3.4, 3.5, 3.5a) und die Themen Drogen, Pestizide, Sprengstoffe (Länder eingefärbt).
+URL: `/globus?ebene=drogen&land=170`.
+
+- **Thema** (`REGION_THEMES` in `regions.ts`): Frage, die die Färbung beantwortet, und
+  Kategorien mit `slot`.
+- **Slots:** höchstens **3 Farben** (`slot` 1–3 = `--region-1..3` in `index.css`) und
+  **1 Schraffur** (`slot` 4). Mehr Farben sind auf einer Karte nicht sicher unterscheidbar
+  (mit dem dataviz-Palettenvalidator geprüft, auch für Farbsehschwäche). Eine fünfte Kategorie
+  also nicht anlegen, sondern zusammenlegen oder ein neues Thema machen.
+- **Profil** (`REGION_PROFILES`): ein Land pro Thema, mit `category`, `headline`, 1–3
+  `facts`, optional `productIds`, `hotspotIds`, Pflicht `sourceIds`.
+- Die Kategorie beschreibt, was die Lage **prägt** (Produktion, Handel, Konsum oder Tote), nicht
+  die einzige Substanz. Das steht auch unter dem Globus.
+- Produktseiten zeigen automatisch „Regionale Unterschiede“ für alle Profile, die das Produkt
+  verlinken; Ortsdetails verlinken auf die Profile ihres Landes.
+- Ein neues Thema braucht nur einen Eintrag in `REGION_THEMES` und Profile; die Seite baut den
+  Umschalter selbst.
+
+### 3.5 Wildtiere (`animals.ts`)
+
+Zwei Ebenen: die **Tierart** (`ANIMALS`, Rangliste „Tote pro Jahr nach Tierart“) und
+**Orte** (`ANIMAL_SITES`, Punkte auf dem Globus). URL: `/globus?ebene=wildtiere&tier=baeren,woelfe&punkt=<site-id>`.
+
+```ts
+// Tierart
+{
+  id: "baeren", name: "Bären", species: "Braunbär, Eisbär, Lippenbär, …",
+  mechanism: "angriff",              // "angriff" | "gift" | "krankheit" | "unfall"
+  deathsPerYear: { low: 20, best: 40, high: 100 },   // oder null = bekannt, nicht beziffert
+  deathsNote: "Woher die Größenordnung stammt",
+  diseases: ["Tollwut"],             // nur bei Krankheitsüberträgern
+  summary: "…", range: "Verbreitung in einem Satz", sourceIds: ["bombieri-2019"],
+}
+// Ort
+{
+  id: "karpaten-baer", animalId: "baeren", name: "Karpaten (Harghita, Covasna, Brașov)",
+  species: "Braunbär", country: "Rumänien", countryIds: ["642"], lat: 46.0, lon: 25.6,
+  approx: true,                      // Punkt zeigt nur auf die Region
+  level: 3,                          // 1 vorhanden · 2 erheblich · 3 extrem
+  detail: "Ein bis zwei Sätze mit Zahl und Jahr.",
+  hotspotId: "…",                    // optional: Verweis auf einen Ort in hotspots.ts
+  sourceIds: ["…"],
+}
+```
+
+- Der **Mechanismus** bestimmt Form und Farbe auf dem Globus (Kreis, Dreieck, Quadrat, Raute);
+  er ist fest in `MECHANISMS`. Keine weiteren Mechanismen anlegen.
+- Jede Tierart braucht mindestens einen Ort (sonst Warnung in `check:data`).
+- Quellen auf die Tierart beziehen: Eine Krokodil-Datenbank ist keine Quelle für Quallen.
+- Zahlen pro Tierart sind Größenordnungen. Krankheitsüberträger (WHO) sind gut erfasst,
+  Angriffe nur in wenigen Ländern.
+
+### 3.5a Abbau- und Industriestandorte (`mines.ts`)
+
+URL: `/globus?ebene=rohstoffe&rohstoff=gold,silber&art=kleinbergbau&punkt=<id>`.
+
+```ts
+{
+  id: "stilfontein", name: "Stilfontein (Buffelsfontein)",
+  commodities: ["gold"],             // "gold" | "silber" | "diamant" | "seltene-erden"; erster = Form
+  kind: "kleinbergbau",              // "industriell" | "kleinbergbau" | "industrie" (Verarbeitung, Handel)
+  status: "stillgelegt",             // "aktiv" | "stillgelegt" | "historisch" | "projekt" (nicht aktiv = Ring)
+  country: "Südafrika", countryIds: ["710"], lat: -26.84, lon: 26.78,
+  operator: "…", method: "…", output: "Förderung mit Jahr",
+  uses: ["Wohin das Material geht"],  // sonst die Nutzungen des Rohstoffs
+  summary: "…",
+  dangers: [{ type: "bergbau", label: "…", detail: "…", level: 3 }],  // Typen wie bei Orten
+  hotspotId: "…", sourceIds: ["…"],
+}
+```
+
+- Ein neuer Rohstoff braucht einen Eintrag in `COMMODITIES` mit freier Form (`circle`,
+  `square`, `diamond`, `triangle` sind vergeben; dann eine neue Form in `MarkerGlyph` in
+  `Globe.tsx` ergänzen) und ein Produkt (`productId`).
+- `check:data` warnt, wenn ein Punkt mehr als 150 km vom angegebenen Land entfernt liegt.
+  Küsten- und Grenzorte dürfen etwas außerhalb der groben 110m-Karte liegen.
+
+### 3.5b Sprengstoffe einzeln (`explosives.ts`)
+
+Seite `/sprengstoffe`, Anker `/sprengstoffe#<id>`, Filter `?nutzung=militaer&typ=brisant`.
+
+- **`role`** (Typ): `initial` · `brisant` · `treibmittel` · `pyrotechnisch`.
+  **`uses`** (mehrere): `militaer` · `zivil` · `pyrotechnik` · `improvisiert`.
+- **`hazards`:** Reinstoffe nach CLP Anhang VI, sonst Mehrheit der ECHA-Meldungen (Anteil in
+  `basis`). Für phlegmatisierte Handelsformen die Einstufung dieser Form nehmen und in `basis`
+  sagen, dass der trockene Stoff instabil explosiv (H200) ist. Gemische der Unterklasse 1.1D
+  mit `mixture11D(basis)`. Ohne Einstufung (Airbag-Erzeugnis, TATP, IED) stattdessen
+  `hazardNote` mit Begründung.
+- `productIds` verbindet den Stoff mit Produkten (Militär-, Industriesprengstoff, Feuerwerk,
+  Ammoniumnitrat); die Produktseite listet ihn dann automatisch.
+- Nicht aufnehmen: Mengenverhältnisse, Herstellung, Beschaffung, Zündung. Zusammensetzungen
+  nur so weit, wie sie im Namen stehen („Hexogen mit Weichmacher“).
+
+### 3.6 Ereignisse (Katastrophen, Unglücke)
+
+**Noch kein eigener Datentyp.** Bisher stehen Ereignisse nur als Text in `summary` von Orten
+(Beirut 2020, Bhopal 1984, Nyos 1986) oder in Produkt-`notes`. Vorschlag für den nächsten Schritt:
+
+```ts
+// in hotspots.ts am Hotspot ergänzen oder als eigene Datei events.ts mit lat/lon
+interface DisasterEvent {
+  id: string; title: string
+  date: string                 // ISO, z. B. "1984-12-03"
+  deaths: Range | null
+  hotspotId?: string           // Ort auf dem Globus
+  productIds?: string[]        // verursachendes Produkt
+  cause: CauseId
+  summary: string; sourceIds: string[]
+}
+```
+
+Damit wären eine Zeitleiste auf der Ortsseite, Ereignisse als eigene Ebene auf dem Globus und
+„Bekannte Katastrophen“ auf Produktseiten möglich. Kandidaten: Tschernobyl 1986, Bhopal 1984,
+Seveso 1976, Minamata (Quecksilber), Halifax 1917, Texas City 1947, Toulouse 2001,
+Tianjin 2015, Beirut 2020, Lac-Mégantic 2013 (Öl-Zug), Soma 2014 (Kohlegrube), Rana Plaza 2013
+(Textil), Brumadinho 2019 (Damm einer Eisenerzmine), Hpakant 2020 (Jademine), Nyos 1986.
+Quellen: eMARS (EU-Chemieunfälle), Berichte der jeweiligen Untersuchungskommissionen.
+
+---
+
+## 4. Ideen für den nächsten Durchgang
+
+**Giftstoffe und Chemikalien** (jeweils mit H-/P-Sätzen):
+Quecksilber, Cyanid (Goldlaugung), Blei, Arsen (Brunnenwasser in Bangladesch), Kohlenmonoxid,
+Chlor, Benzol, Methylisocyanat (Bhopal), DDT, Endosulfan, Nitazene.
+
+**Sprengstoffe:** Explosivstoffe sind nach CLP noch in Unterklassen eingestuft (H200–H205); PubChem
+markiert diese Codes als „deleted“, weil das UN-GHS sie ersetzt hat. Solange die EU das nicht
+übernimmt, H201 usw. verwenden. Feuerwerk trägt keine CLP-Kennzeichnung (Pyrotechnik-Richtlinie,
+F1–F4). Kandidaten: Landminen als eigenes Produkt, Munitionslager-Explosionen als Ereignisse.
+
+**Weitere Rohstoffe für die Ebene Rohstoffe:** Kobalt (Produkt existiert schon, Standorte fehlen),
+Jade (Hpakant), Lithium, Kupfer, Zinn (Bangka), Coltan, Glimmer (Jharkhand), Kohle.
+
+**Wildtiere:** Rangliste als eigene Seite (heute nur im Globus-Panel); weitere Tiere (Bienen und
+Wespen, Pferde und Rinder als Unfallursache, Kegelschnecken, Pfeilgiftfrösche) und weitere Orte
+außerhalb Asiens und Afrikas.
+
+**Weitere Länderthemen:** Alkohol (Methanol-Panscherei vs. Konsum), Waffen.
+
+**Produkte mit hohen Todeszahlen:**
+Fisch (Fischerei als tödlichster Beruf), verarbeitetes Fleisch, zuckerhaltige Getränke,
+Zement/Bau, Schusswaffen, Motorrad, Flugzeug (zum Vergleich: sehr sicher), Jade, Palmöl, Kakao,
+Baumwolle.
+
+**Zusammengesetzte Produkte** (Datenmodell-Erweiterung): Smartphone oder E-Auto als Stückliste
+aus vorhandenen Rohstoffen (Gold + Kobalt + Strom …); die Toten pro Gerät ergeben sich aus den
+Bestandteilen.
+
+**Weitere Orte:** Darién-Lücke (Migrationsroute), zentrales Mittelmeer, Hpakant (Myanmar),
+Ciudad Juárez, Port Moresby, Brumadinho, Minamata, Seveso, Norilsk (Schwermetalle).
+Minenländer (Afghanistan, Kambodscha, Bosnien) stehen jetzt als Länderprofile in der Ebene
+Sprengstoffe; eigene Orte sind optional.
+
+---
+
+## 5. Offene Punkte und bekannte Schwächen
+
+**Daten (wichtigster Punkt)**
+- **Alle Zahlen sind grobe Startwerte** und nicht Zeile für Zeile gegen die Quellen geprüft.
+  Die App sagt das auf jeder Produktseite. Vor einer Veröffentlichung muss jeder Wert mit
+  konkreter Fundstelle geprüft werden.
+- Am unsichersten: Diamant (selbst die Größenordnung), Straßenverkehr pro km (weltweite
+  Fahrleistung wird nicht erfasst), Kokain (welcher Anteil der Kartellgewalt ist kokainbedingt?),
+  Langzeitopfer von Tschernobyl (4.000 bis über 60.000 je nach Studie).
+- Es gibt kein Feld für Bezugsjahr und Fundstelle. Vorschlag: `year` und `locator` (Tabelle,
+  Seite) an `Range`-Werten bzw. an `sourceIds` ergänzen, z. B.
+  `sources: [{ id: "unodc-wdr", year: 2025, locator: "Tab. 7.1" }]`.
+- Quellen verlinken auf Einstiegsseiten, nicht auf die konkrete Tabelle.
+- Die Lage in Kriegsgebieten (Gaza, Sudan, Ostkongo, Ukraine, Sahel, Haiti) ist auf dem Stand
+  Ende 2025 formuliert und kann veraltet sein.
+- Gefahrenstufen der Orte sind redaktionelle Einschätzungen ohne festes Bewertungsschema.
+- Neue Drogen- und Pestizidwerte sind besonders grob (`confidence: "sehr-niedrig"`):
+  Produktionsmengen illegaler Drogen und Wirkstoffmengen einzelner Pestizide sind Schätzungen,
+  die Aufteilung der Pestizidtoten auf Wirkstoffe ist redaktionell.
+- **Rohstoffe:** Förderzahlen und Unglücke an den Standorten sind mit Jahr angegeben, aber nicht
+  einzeln gegen Quellen geprüft. Viele Koordinaten sind ungefähr (`approx`), besonders im
+  Kleinbergbau. Seltene Erden haben als Produkt keine bezifferten Toten (gewollt, `check:data`
+  warnt); Silber hat nur grobe Spannen.
+- **Wildtiere:** Tote pro Jahr sind Größenordnungen aus WHO-Faktenblättern und Einzelstudien;
+  für Angriffe gibt es kaum weltweite Zählungen. Mehrere Quellen (Japan Times, Mongabay, Daily
+  Mirror Sri Lanka) sind Nachrichtenartikel.
+- **Sprengstoffe:** Einsatzregionen und Hersteller beschreiben den Stand 2025/26; Rüstungs-
+  produktion ändert sich gerade schnell.
+- Länderprofile enthalten zeitgebundene Aussagen mit Jahr (z. B. Drogentote USA 2024,
+  Stilfontein 2025, Syrien nach Dezember 2024); vor Veröffentlichung prüfen.
+
+**Technik**
+- Per `React.lazy` nachgeladen: Globus-Seite, Sprengstoff-Seite, Quellenseite und auf der
+  Produktseite die Karte `ProductCrossLinks` (sonst landen `mines.ts`, `animals.ts` und
+  `explosives.ts`, zusammen ≈ 150 kB, im Haupt-Bundle). Das Haupt-Bundle liegt bei ≈ 700 kB;
+  Vite warnt weiter. Neue Seiten, die diese Daten brauchen, ebenfalls lazy laden.
+- Globus-Komponenten: `Globe.tsx` zeichnet beliebige Punkte (`GlobePoint`: Form, Farbe, Ring,
+  Tooltip). Die Ebenen Rohstoffe und Wildtiere stecken in `src/components/globe/`
+  (`MiningLayer.tsx`, `WildlifeLayer.tsx`); gemeinsame Bausteine in `shared.tsx` (Komponenten)
+  und `helpers.tsx` (Funktionen, getrennt wegen der Fast-Refresh-Lint-Regel).
+- `npm run check:data` prüft die Daten (Node lädt die TS-Dateien direkt; `scripts/ts-resolve.mjs`
+  ergänzt die fehlenden `.ts`-Endungen). Fehler brechen ab, Warnungen nicht. Offene Warnungen:
+  Atrazin/Mancozeb/Seltene Erden ohne Zahl (gewollt), Ort Nyos ohne Quelle.
+  UI-Tests gibt es nicht.
+- Kein Git-Repository.
+
+---
+
+## 6. Hinweise für die Entwicklung
+
+- **shadcn-Variante Base UI:** Komponenten nutzen `render`-Props statt `asChild`. Ein Button als
+  Link braucht `nativeButton={false}`:
+  `<Button nativeButton={false} render={<Link to="/" />}>…</Button>`.
+  Ein Select zeigt Labels nur mit `items`-Prop an der Wurzel (siehe `Calculator.tsx`).
+- **shadcn-CLI-Fehler:** Beim Hinzufügen neuer Komponenten schreibt die CLI
+  `import { cn } from "cn"`. Danach korrigieren:
+  `sed -i 's#from "cn"#from "@/lib/utils"#' src/components/ui/*.tsx`
+- **Farben:** Die 5 Ursachenfarben (`--series-1` … `--series-5`) und die 5 Gefahrenstufen
+  (`--sev-1` … `--sev-5`) stehen in `src/index.css`, jeweils für hell und dunkel. Reihenfolge der
+  Ursachen nicht ändern, keine weiteren Ursachenfarben hinzufügen.
+- **Zahlen** in den Daten mit Unterstrichen schreiben (`1_190_000`); formatiert wird
+  automatisch deutsch („1,19 Mio.“, „3,2 × 10⁻⁶“).
+- **Visuell prüfen unter Windows:** Edge im Headless-Modus rendert mindestens 504 px breit;
+  für echte Handy-Breiten puppeteer-core mit dem installierten Edge außerhalb des Projekts
+  verwenden. `puppeteer.launch` scheitert mit Edge („Code: 0“); stattdessen Edge selbst mit
+  `--headless=new --remote-debugging-port=9333 --user-data-dir=<Scratch-Ordner>` starten und
+  `puppeteer.connect({ browserURL: "http://127.0.0.1:9333" })` nutzen. Ganzseiten-Screenshots
+  (`fullPage`) lassen den Globus leer, wenn er unterhalb des ersten Bildschirms liegt; zum Prüfen
+  hinscrollen und nur den Ausschnitt aufnehmen. Der Dev-Server lässt nur eine Instanz pro
+  Projekt zu.
+
+**Vor dem Abschluss jeder Runde:**
+1. `npm run check:data` ohne Fehler
+2. `npm run build` ohne Fehler
+3. `npm run lint` ohne neue Warnungen
+4. Neue Produktseite, Globus (alle betroffenen Ebenen), Sprengstoff- und Quellenseite im
+   Browser ansehen, auch bei 390 px Breite
+
+---
+
+## 7. Vorlage zum Start der nächsten Runde
+
+> Lies `HANDOVER.md` im Projekt DeathPer (`f:\DEV\death`). Ergänze in dieser Runde:
+> [z. B. 5 Giftstoffe mit H-/P-Sätzen, 10 Orte mit Wildtier-Gefahren, den Datentyp für Ereignisse].
+> Nutze nur Quellen mit echten URLs, prüfe H-/P-Sätze gegen GESTIS, halte die Regeln aus
+> Abschnitt 3 ein und schließe mit Build, Lint und einer Sichtprüfung ab.
