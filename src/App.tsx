@@ -17,6 +17,9 @@ const SourcesPage = lazy(() => import("@/pages/SourcesPage").then((m) => ({ defa
 const ExplosivesPage = lazy(() =>
   import("@/pages/ExplosivesPage").then((m) => ({ default: m.ExplosivesPage }))
 )
+const ExplosivePage = lazy(() =>
+  import("@/pages/ExplosivePage").then((m) => ({ default: m.ExplosivePage }))
+)
 
 export default function App() {
   return (
@@ -44,7 +47,15 @@ export default function App() {
                 </Suspense>
               }
             />
-            <Route path="methodik" element={<MethodologyPage />} />
+            <Route
+            path="sprengstoff/:id"
+            element={
+              <Suspense fallback={<p className="text-muted-foreground">Wird geladen …</p>}>
+                <ExplosivePage />
+              </Suspense>
+            }
+          />
+          <Route path="methodik" element={<MethodologyPage />} />
             <Route
               path="quellen"
               element={

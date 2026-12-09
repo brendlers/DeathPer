@@ -22,7 +22,9 @@ rechnet Todesfälle in Lieferketten und bei der Nutzung auf einzelne Produkte um
 **Seiten:** Startseite `/` (ASCII-Totenkopf, Kennzahlen, Globus) · Entdecken `/entdecken`
 (Tag-Auswahl + Produktkarten) · Produktseite (Rechner, Ursachenanalyse, Todesursachen,
 Gefahrstoffhinweise) · Vergleich · Globus (Ebenen: Gefährliche Orte, Rohstoffe, Wildtiere,
-Drogen, Pestizide, Sprengstoffe) · Sprengstoffe `/sprengstoffe` · Methodik · Quellen
+Drogen, Pestizide, Sprengstoffe) · Sprengstoffe im Überblick `/sprengstoffe` und Steckbrief je
+Stoff `/sprengstoff/<id>` (beide über die Seitenleiste, nicht in der Navigationsleiste) ·
+Methodik · Quellen
 
 **Startseite (7. Dezember 2026):** Eigene Seite ohne Sidebar (`src/pages/LandingPage.tsx`).
 Der Totenkopf ist ein Signed Distance Field, das per Raymarching in Zeichen gerendert wird
@@ -54,10 +56,13 @@ sich außerdem nur, solange er im Bild ist.
   Krokodile und andere gefährlich sind. „Rehe mit Tollwut“ gibt es als Gefahr praktisch nicht:
   Hirsche und Rehe töten durch Wildunfälle und als Zeckenwirte. Tollwut steht bei Hunden,
   Fledermäusen und bei Füchsen, Waschbären und Schakalen.
-- **Seite „Sprengstoffe“:** 25 Explosivstoffe einzeln, als Übersicht nach Typ (Initial-,
-  brisanter Sprengstoff, Treibmittel, pyrotechnischer Satz) × Nutzung (Militär, Zivil,
-  Pyrotechnik, improvisiert). Je Stoff: typische Nutzung, Hersteller, Einsatzregionen,
-  Unglücke und Anschläge, UN-Klasse und CLP-Einstufung.
+- **Sprengstoffe einzeln:** 25 Explosivstoffe stehen in der Seitenleiste unter „Sprengstoffe“,
+  nach Typ gruppiert (Initial-, brisanter Sprengstoff, Treibmittel, pyrotechnischer Satz).
+  Jeder hat einen Steckbrief `/sprengstoff/<id>`: typische Nutzung, Hersteller, Einsatzregionen,
+  Unglücke und Anschläge, UN-Klasse, CLP-Einstufung, verwandte Stoffe. Die Übersicht
+  `/sprengstoffe` zeigt die Matrix Typ × Nutzung (Militär, Zivil, Pyrotechnik, improvisiert)
+  mit Filter. Gewünscht ist: Einzelstoffe gehören in die Seitenleiste,
+  nicht als eigener Abschnitt in die Navigationsleiste.
 - **Neue Produkte:** Silber und Seltene Erden (`products-bergbau.ts`).
 - **Querverweise:** Produktseiten zeigen „Stoffe in dieser Gruppe“ (Sprengstoffe) und
   „Abbaugebiete und Industrie auf dem Globus“ (Rohstoffe).
@@ -368,7 +373,9 @@ URL: `/globus?ebene=rohstoffe&rohstoff=gold,silber&art=kleinbergbau&punkt=<id>`.
 
 ### 3.5b Sprengstoffe einzeln (`explosives.ts`)
 
-Seite `/sprengstoffe`, Anker `/sprengstoffe#<id>`, Filter `?nutzung=militaer&typ=brisant`.
+Steckbrief `/sprengstoff/<id>` (`ExplosivePage.tsx`), Übersicht `/sprengstoffe`
+(`ExplosivesPage.tsx`, Filter `?nutzung=militaer&typ=brisant`). Ein neuer Eintrag erscheint
+automatisch in der Seitenleiste unter seinem Typ; Bausteine in `src/components/ExplosiveFacts.tsx`.
 
 - **`role`** (Typ): `initial` · `brisant` · `treibmittel` · `pyrotechnisch`.
   **`uses`** (mehrere): `militaer` · `zivil` · `pyrotechnik` · `improvisiert`.
@@ -477,10 +484,12 @@ Sprengstoffe; eigene Orte sind optional.
   Stilfontein 2025, Syrien nach Dezember 2024); vor Veröffentlichung prüfen.
 
 **Technik**
-- Per `React.lazy` nachgeladen: Globus-Seite, Sprengstoff-Seite, Quellenseite und auf der
-  Produktseite die Karte `ProductCrossLinks` (sonst landen `mines.ts`, `animals.ts` und
-  `explosives.ts`, zusammen ≈ 150 kB, im Haupt-Bundle). Das Haupt-Bundle liegt bei ≈ 700 kB;
-  Vite warnt weiter. Neue Seiten, die diese Daten brauchen, ebenfalls lazy laden.
+- Per `React.lazy` nachgeladen: Globus-Seite, Sprengstoff-Seiten, Quellenseite und auf der
+  Produktseite die Karte `ProductCrossLinks` (sonst landen `mines.ts` und `animals.ts`,
+  zusammen ≈ 120 kB, im Haupt-Bundle). `explosives.ts` (≈ 32 kB) ist im Haupt-Bundle, weil die
+  Seitenleiste die Stoffe auflistet. Das Haupt-Bundle liegt bei ≈ 740 kB; Vite warnt weiter.
+  Neue Seiten, die große Daten brauchen, ebenfalls lazy laden.
+- Die Seitenleiste scrollt beim Seitenwechsel selbst zum aktiven Eintrag (`Sidebar.tsx`).
 - Globus-Komponenten: `Globe.tsx` zeichnet beliebige Punkte (`GlobePoint`: Form, Farbe, Ring,
   Tooltip). Die Ebenen Rohstoffe und Wildtiere stecken in `src/components/globe/`
   (`MiningLayer.tsx`, `WildlifeLayer.tsx`); gemeinsame Bausteine in `shared.tsx` (Komponenten)
@@ -513,8 +522,9 @@ Sprengstoffe; eigene Orte sind optional.
   `--headless=new --remote-debugging-port=9333 --user-data-dir=<Scratch-Ordner>` starten und
   `puppeteer.connect({ browserURL: "http://127.0.0.1:9333" })` nutzen. Ganzseiten-Screenshots
   (`fullPage`) lassen den Globus leer, wenn er unterhalb des ersten Bildschirms liegt; zum Prüfen
-  hinscrollen und nur den Ausschnitt aufnehmen. Der Dev-Server lässt nur eine Instanz pro
-  Projekt zu.
+  hinscrollen und nur den Ausschnitt aufnehmen. Der Haftungshinweis (`DisclaimerGate`) blockiert
+  frische Browserprofile; vor dem Laden `localStorage["deathper:hinweis-bestaetigt:v1"] = "ja"`
+  setzen (`page.evaluateOnNewDocument`). Der Dev-Server lässt nur eine Instanz pro Projekt zu.
 
 **Vor dem Abschluss jeder Runde:**
 1. `npm run check:data` ohne Fehler

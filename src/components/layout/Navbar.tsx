@@ -5,7 +5,6 @@ const LINKS = [
   { to: "/entdecken", label: "Entdecken" },
   { to: "/vergleich", label: "Vergleich" },
   { to: "/globus", label: "Globus" },
-  { to: "/sprengstoffe", label: "Sprengstoffe" },
   { to: "/methodik", label: "Methodik" },
   { to: "/quellen", label: "Quellen" },
 ]

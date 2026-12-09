@@ -27,9 +27,9 @@ function ExplosiveMembers({ product }: { product: Product }) {
       <CardHeader>
         <CardTitle>Stoffe in dieser Gruppe</CardTitle>
         <CardDescription>
-          Nutzung, Herkunft, Einsatzregionen und Einstufung jedes Stoffs auf der Seite{" "}
+          Jeder Stoff mit Nutzung, Herkunft, Einsatzregionen und Einstufung.{" "}
           <Link to="/sprengstoffe" className="underline underline-offset-2">
-            Sprengstoffe
+            Alle Sprengstoffe im Überblick
           </Link>
         </CardDescription>
       </CardHeader>
@@ -37,7 +37,7 @@ function ExplosiveMembers({ product }: { product: Product }) {
         <ul className="grid gap-x-6 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
           {members.map((e) => (
             <li key={e.id}>
-              <Link to={`/sprengstoffe#${e.id}`} className="text-sm font-medium hover:underline">
+              <Link to={`/sprengstoff/${e.id}`} className="text-sm font-medium hover:underline">
                 {e.name}
               </Link>
               <span className="block text-xs text-muted-foreground">
