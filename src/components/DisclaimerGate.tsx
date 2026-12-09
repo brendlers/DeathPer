@@ -88,6 +88,8 @@ export function DisclaimerGate({ children }: { children: ReactNode }) {
               Wenn es dir nicht gut geht oder du an Suizid denkst: Die Telefonseelsorge ist rund um
               die Uhr kostenlos erreichbar unter <strong className="text-foreground">0800 111 0 111</strong>{" "}
               oder <strong className="text-foreground">0800 111 0 222</strong>.
+              Falls du Gefahrstoffe findest, melde sie bitte an die zuständige Behörde. Generell
+              kann der Notruf 112 helfen und vermittelt an Polizei, Feuerwehr und Rettungsdienste.
             </p>
           </div>
         </div>
