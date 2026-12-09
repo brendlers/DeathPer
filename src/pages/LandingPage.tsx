@@ -119,6 +119,9 @@ export function LandingPage() {
       <footer className="border-t px-4 py-4 text-xs text-muted-foreground sm:px-8">
         Alle Zahlen sind Schätzungen mit großer Unsicherheit. Wenn dich Gedanken an den Tod
         belasten: Die TelefonSeelsorge ist rund um die Uhr erreichbar unter 0800 111 0 111.
+        Falls du Gefahrstoffe findest, melde sie bitte an die zuständige Behörde. Generell
+        kann der Notruf 112 helfen und vermittelt an Polizei, Feuerwehr und Rettungsdienste. <br />
+        <br />
       </footer>
     </div>
   )
