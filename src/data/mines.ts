@@ -1,18 +1,18 @@
 import type { RegionDanger } from "./hotspots"
 
 /**
- * Rohstoffe auf dem Globus: Abbaugebiete und Industriestandorte für Gold, Silber, Diamant
- * und Seltene Erden.
+ * Rohstoffe auf dem Globus: Abbaugebiete und Industriestandorte für Gold, Silber, Diamant,
+ * Seltene Erden und Kobalt.
  *
  * STARTDATEN – redaktionelle Auswahl auf Basis allgemein bekannter Fakten. Koordinaten
  * zeigen auf die Mine oder die Stadt; bei `approx: true` nur auf die Region.
  * Förderzahlen schwanken von Jahr zu Jahr; sie stehen nur da, wo die Größenordnung sicher ist.
  */
 
-export type CommodityId = "gold" | "silber" | "diamant" | "seltene-erden"
+export type CommodityId = "gold" | "silber" | "diamant" | "seltene-erden" | "kobalt"
 
 /** Form des Markers auf dem Globus: Die Rohstoffe werden über die Form unterschieden. */
-export type MarkerShape = "circle" | "square" | "diamond" | "triangle"
+export type MarkerShape = "circle" | "square" | "diamond" | "triangle" | "cross"
 
 export interface Commodity {
   id: CommodityId
@@ -51,6 +51,13 @@ export const COMMODITIES: Commodity[] = [
     shape: "triangle",
     productId: "seltene-erden",
     uses: "Dauermagnete für E-Autos, Windräder und Rüstung, Katalysatoren, Leuchtstoffe",
+  },
+  {
+    id: "kobalt",
+    label: "Kobalt",
+    shape: "cross",
+    productId: "kobalt",
+    uses: "Kathoden von Lithium-Ionen-Akkus (Handy, Laptop, E-Auto), Superlegierungen für Turbinen, Hartmetall",
   },
 ]
 
@@ -2820,5 +2827,425 @@ export const MINING_SITES: MiningSite[] = [
     summary: "Magnetfabrik, die Material aus Mountain Pass verarbeitet; Teil der US-Strategie, unabhängig von China zu werden.",
     dangers: [],
     sourceIds: ["iea-minerals"],
+  },
+  // ───────────── Gold: Bleivergiftung im Kleinbergbau (Runde 6) ─────────────
+  {
+    id: "zamfara-gold",
+    name: "Bagega und Dareta (Zamfara)",
+    commodities: ["gold"],
+    kind: "kleinbergbau",
+    status: "aktiv",
+    country: "Nigeria",
+    countryIds: ["566"],
+    lat: 12.1,
+    lon: 6.0,
+    approx: true,
+    method: "Golderz wird in den Dörfern zerstoßen, gemahlen und mit Quecksilber gewaschen",
+    summary:
+      "Das Golderz in Zamfara enthält viel Blei. Weil es in Höfen und Häusern verarbeitet wurde, starben 2010 innerhalb weniger Monate über 400 Kinder an Bleivergiftung, die schwerste je erfasste. Ärzte ohne Grenzen behandelte Tausende Kinder, die Dörfer mussten abgetragen und neu aufgeschüttet werden.",
+    dangers: [
+      {
+        type: "chemie",
+        label: "Bleistaub",
+        detail: "Staub aus dem Mahlen lag in Höfen, Brunnen und Kochstellen; vor allem Kleinkinder nahmen ihn auf.",
+        level: 3,
+      },
+      {
+        type: "chemie",
+        label: "Quecksilber",
+        detail: "Beim Amalgamieren verdampft Quecksilber offen in den Dörfern.",
+        level: 2,
+      },
+      {
+        type: "kriminalitaet",
+        label: "Banditen",
+        detail: "Bewaffnete Banden überfallen in Zamfara Dörfer und Goldgräberlager und entführen Menschen.",
+        level: 2,
+      },
+    ],
+    sourceIds: ["msf-zamfara", "who-lead"],
+  },
+
+  // ───────────── Kobalt (Runde 6) ─────────────
+  {
+    id: "kamoto-kobalt",
+    name: "Kamoto Copper Company (KCC)",
+    commodities: ["kobalt"],
+    kind: "industriell",
+    status: "aktiv",
+    country: "DR Kongo",
+    countryIds: ["180"],
+    lat: -10.72,
+    lon: 25.4,
+    approx: true,
+    operator: "Glencore (Mehrheit) und der Staatskonzern Gécamines",
+    method: "Tagebau und Untertage, Kupfer und Kobalt als Hydroxid",
+    summary:
+      "Einer der größten Kupfer- und Kobaltbetriebe der Welt, direkt am Stadtrand von Kolwezi. Auf das Gelände dringen immer wieder Kleinschürfer vor: Im Juni 2019 starben bei einem Einsturz in einer Grube der Konzession mindestens 43 von ihnen.",
+    dangers: [
+      {
+        type: "bergbau",
+        label: "Einstürze in Gruben",
+        detail: "Kleinschürfer graben an den Rändern der Tagebaue; 2019 mindestens 43 Tote an einem Tag.",
+        level: 3,
+      },
+      {
+        type: "krieg",
+        label: "Räumungen",
+        detail: "Wachen und Militär vertreiben Schürfer und Anwohner von der Konzession.",
+        level: 1,
+      },
+    ],
+    hotspotId: "kolwezi",
+    sourceIds: ["wp-kamoto", "wp-kongo-bergbau", "raid-uk"],
+  },
+  {
+    id: "mutanda-kobalt",
+    name: "Mutanda",
+    commodities: ["kobalt"],
+    kind: "industriell",
+    status: "aktiv",
+    country: "DR Kongo",
+    countryIds: ["180"],
+    lat: -10.79,
+    lon: 25.8,
+    approx: true,
+    operator: "Glencore",
+    method: "Tagebau, Laugung vor Ort",
+    output: "2018 rund 27.000 t Kobalt, etwa ein Fünftel der Weltförderung; 2019–2021 wegen niedriger Preise stillgelegt",
+    summary:
+      "Lange die größte Kobaltmine der Welt. Als der Preis 2019 fiel, legte Glencore sie für zwei Jahre still; das zeigt, wie stark ein einzelner Standort den Weltmarkt bewegt.",
+    dangers: [
+      {
+        type: "chemie",
+        label: "Säure und Metallstaub",
+        detail: "Laugung mit Schwefelsäure; Staub und Abwasser belasten Flüsse und Felder der Umgebung.",
+        level: 1,
+      },
+    ],
+    hotspotId: "kolwezi",
+    sourceIds: ["wp-mutanda", "cobalt-institute"],
+  },
+  {
+    id: "tenke-kobalt",
+    name: "Tenke Fungurume",
+    commodities: ["kobalt"],
+    kind: "industriell",
+    status: "aktiv",
+    country: "DR Kongo",
+    countryIds: ["180"],
+    lat: -10.6,
+    lon: 26.2,
+    approx: true,
+    operator: "CMOC (China) und Gécamines",
+    method: "Tagebau, Verarbeitung zu Kupferkathoden und Kobalthydroxid",
+    output: "Mit der Nachbarmine Kisanfu macht sie CMOC seit 2023 zum größten Kobaltproduzenten der Welt",
+    summary:
+      "Riesige Konzession zwischen Kolwezi und Likasi. Der Betreiber ist chinesisch, das Kobalt geht fast vollständig zur Raffination nach China.",
+    dangers: [
+      {
+        type: "bergbau",
+        label: "Kleinschürfer auf dem Gelände",
+        detail: "Zwischen Konzern und Schürfern kommt es immer wieder zu Zusammenstößen und Unfällen.",
+        level: 2,
+      },
+    ],
+    sourceIds: ["wp-tenke", "iea-minerals"],
+  },
+  {
+    id: "kasulo-kobalt",
+    name: "Kasulo (Kolwezi)",
+    commodities: ["kobalt"],
+    kind: "kleinbergbau",
+    status: "aktiv",
+    country: "DR Kongo",
+    countryIds: ["180"],
+    lat: -10.7,
+    lon: 25.49,
+    approx: true,
+    method: "Handgegrabene Schächte mitten im Wohnviertel, teils unter den eigenen Häusern",
+    summary:
+      "2014 fanden Bewohner von Kasulo Kobalterz unter ihren Häusern und begannen zu graben. Amnesty International dokumentierte hier Kinder, die ohne Schutz in Schächten arbeiteten, und den Verkauf des Erzes an Händler, die an chinesische Raffinerien liefern.",
+    dangers: [
+      {
+        type: "bergbau",
+        label: "Einstürze",
+        detail: "Ungesicherte Schächte und Tunnel bis zu Dutzende Meter tief; Tote werden kaum gemeldet.",
+        level: 3,
+      },
+      {
+        type: "chemie",
+        label: "Kobaltstaub",
+        detail: "Dauerhaftes Einatmen von Kobaltstaub kann die Lunge schwer schädigen (Hartmetall-Lunge).",
+        level: 2,
+      },
+    ],
+    hotspotId: "kolwezi",
+    sourceIds: ["amnesty-cobalt"],
+  },
+  {
+    id: "kambove-kobalt",
+    name: "Kleinbergbau bei Likasi und Kambove",
+    commodities: ["kobalt"],
+    kind: "kleinbergbau",
+    status: "aktiv",
+    country: "DR Kongo",
+    countryIds: ["180"],
+    lat: -10.98,
+    lon: 26.73,
+    approx: true,
+    method: "Schürfen in Halden und aufgelassenen Gruben, Waschen in Bächen und Seen",
+    summary:
+      "Rund um die alten Gécamines-Städte Likasi und Kambove leben Zehntausende vom Kobaltschürfen. Kinder sortieren und waschen das Erz, oft ohne Handschuhe oder Masken.",
+    dangers: [
+      {
+        type: "bergbau",
+        label: "Halden und Gruben",
+        detail: "Abrutschende Halden und einstürzende Gruben; keine Rettung und keine Statistik.",
+        level: 2,
+      },
+      {
+        type: "chemie",
+        label: "Verseuchtes Wasser",
+        detail: "Das Waschen des Erzes belastet Bäche und Seen mit Metallen.",
+        level: 2,
+      },
+    ],
+    sourceIds: ["amnesty-cobalt"],
+  },
+  {
+    id: "musompo-kobalt",
+    name: "Handelsplatz Musompo",
+    commodities: ["kobalt"],
+    kind: "industrie",
+    status: "aktiv",
+    country: "DR Kongo",
+    countryIds: ["180"],
+    lat: -10.68,
+    lon: 25.56,
+    approx: true,
+    method: "Ankaufstellen für Erz aus dem Kleinbergbau",
+    summary:
+      "An der Straße östlich von Kolwezi kaufen Händler Säcke mit Kobalterz von Kleinschürfern, ohne nach der Herkunft oder nach Kinderarbeit zu fragen. Von hier geht das Erz zu Verarbeitern und weiter nach China.",
+    dangers: [
+      {
+        type: "kriminalitaet",
+        label: "Undurchsichtige Lieferketten",
+        detail: "Erz aus Kinderarbeit und aus besetzten Konzessionen mischt sich hier mit legalem Erz.",
+        level: 1,
+      },
+    ],
+    hotspotId: "kolwezi",
+    sourceIds: ["amnesty-cobalt"],
+  },
+  {
+    id: "lubumbashi-kobalt",
+    name: "Kobaltverarbeitung in Lubumbashi",
+    commodities: ["kobalt"],
+    kind: "industrie",
+    status: "aktiv",
+    country: "DR Kongo",
+    countryIds: ["180"],
+    lat: -11.66,
+    lon: 27.48,
+    approx: true,
+    operator: "u. a. Congo Dongfang Mining (Tochter von Huayou Cobalt)",
+    method: "Schmelzen und Laugen von Erz zu Kobalthydroxid für den Export",
+    summary:
+      "In Lubumbashi stehen Hütten und Laugungsanlagen, die Erz aus Industrie- und Kleinbergbau zu exportfähigen Zwischenprodukten verarbeiten. Amnesty verfolgte 2016 Erz aus Kinderarbeit über Congo Dongfang Mining bis zu Batterieherstellern.",
+    dangers: [
+      {
+        type: "chemie",
+        label: "Abgase und Abwasser",
+        detail: "Schwefeldioxid und metallhaltiges Abwasser belasten die Stadt und ihre Umgebung.",
+        level: 2,
+      },
+    ],
+    sourceIds: ["amnesty-cobalt", "wp-huayou"],
+  },
+  {
+    id: "tongxiang-kobalt",
+    name: "Huayou Cobalt, Tongxiang",
+    commodities: ["kobalt"],
+    kind: "industrie",
+    status: "aktiv",
+    country: "China",
+    countryIds: ["156"],
+    lat: 30.63,
+    lon: 120.56,
+    approx: true,
+    operator: "Zhejiang Huayou Cobalt",
+    method: "Raffination von Kobalthydroxid zu Kobaltsulfat und Vorstoffen für Batteriekathoden",
+    uses: ["Batteriekathoden für Handys, Laptops und E-Autos"],
+    summary:
+      "Stammsitz eines der größten Kobaltraffinerie-Konzerne der Welt. China raffiniert rund drei Viertel des Kobalts der Welt, der größte Teil des Rohstoffs kommt aus dem Kongo.",
+    dangers: [
+      {
+        type: "chemie",
+        label: "Raffination",
+        detail: "Säuren, Lösungsmittel und Kobaltsalze; Kobaltsulfat ist als krebserzeugend eingestuft.",
+        level: 1,
+      },
+    ],
+    sourceIds: ["wp-huayou", "iea-minerals"],
+  },
+  {
+    id: "bou-azzer-kobalt",
+    name: "Bou Azzer",
+    commodities: ["kobalt"],
+    kind: "industriell",
+    status: "aktiv",
+    country: "Marokko",
+    countryIds: ["504"],
+    lat: 30.52,
+    lon: -6.91,
+    approx: true,
+    operator: "Managem",
+    method: "Untertagebau; eine der wenigen Minen, in denen Kobalt das Hauptprodukt ist",
+    summary:
+      "Im Anti-Atlas wird seit fast hundert Jahren Kobalt gefördert. Das Erz ist ein Kobaltarsenid: Mit jeder Tonne Kobalt fällt viel Arsen an, das in Halden und Abwasser bleibt.",
+    dangers: [
+      {
+        type: "chemie",
+        label: "Arsen",
+        detail: "Arsenhaltiger Abraum und Abwasser gefährden Grundwasser und Oasen in der trockenen Region.",
+        level: 2,
+      },
+      {
+        type: "bergbau",
+        label: "Untertagearbeit",
+        detail: "Staub und Unfälle unter Tage.",
+        level: 1,
+      },
+    ],
+    sourceIds: ["wp-managem"],
+  },
+  {
+    id: "moa-kobalt",
+    name: "Moa",
+    commodities: ["kobalt"],
+    kind: "industriell",
+    status: "aktiv",
+    country: "Kuba",
+    countryIds: ["192"],
+    lat: 20.66,
+    lon: -74.94,
+    operator: "Gemeinschaftsunternehmen von Sherritt (Kanada) und dem kubanischen Staat",
+    method: "Tagebau auf Laterit, Laugung mit Schwefelsäure unter Druck",
+    summary:
+      "Im Osten Kubas wird rotes Lateriterz auf Nickel und Kobalt verarbeitet. Die Tagebaue und Absetzbecken haben Flüsse und Küste rund um Moa stark verändert.",
+    dangers: [
+      {
+        type: "chemie",
+        label: "Säure und Staub",
+        detail: "Abgase und Abwasser der Laugungsanlage belasten Luft, Flüsse und Küstengewässer.",
+        level: 2,
+      },
+    ],
+    sourceIds: ["wp-moa"],
+  },
+  {
+    id: "murrin-kobalt",
+    name: "Murrin Murrin",
+    commodities: ["kobalt"],
+    kind: "industriell",
+    status: "aktiv",
+    country: "Australien",
+    countryIds: ["036"],
+    lat: -28.77,
+    lon: 121.89,
+    approx: true,
+    operator: "Glencore",
+    method: "Tagebau auf Laterit, Drucklaugung mit Schwefelsäure",
+    summary:
+      "Nickel- und Kobaltbetrieb im Outback Westaustraliens. Er steht für die zweite Quelle von Kobalt neben dem Kupfergürtel: Nebenprodukt aus Nickelerz.",
+    dangers: [
+      {
+        type: "chemie",
+        label: "Schwefelsäure",
+        detail: "Hohe Temperaturen und Drücke in den Laugungsautoklaven; Arbeitsunfälle mit Säure.",
+        level: 1,
+      },
+    ],
+    sourceIds: ["wp-murrin"],
+  },
+  {
+    id: "ambatovy-kobalt",
+    name: "Ambatovy",
+    commodities: ["kobalt"],
+    kind: "industriell",
+    status: "aktiv",
+    country: "Madagaskar",
+    countryIds: ["450"],
+    lat: -18.85,
+    lon: 48.33,
+    approx: true,
+    method: "Tagebau bei Moramanga, Erzschlamm per Pipeline zur Raffinerie in Toamasina",
+    summary:
+      "Eine der größten Investitionen in der Geschichte Madagaskars: Nickel und Kobalt aus Regenwaldgebiet. Die Mine schneidet in Lebensräume bedrohter Lemuren, die Raffinerie an der Küste arbeitet mit großen Mengen Schwefelsäure.",
+    dangers: [
+      {
+        type: "chemie",
+        label: "Raffinerie",
+        detail: "Schwefelsäure, Schwefeldioxid und Abwasser an der Küste bei Toamasina.",
+        level: 1,
+      },
+    ],
+    sourceIds: ["wp-ambatovy"],
+  },
+  {
+    id: "morowali-kobalt",
+    name: "Industriepark Morowali (IMIP)",
+    commodities: ["kobalt"],
+    kind: "industrie",
+    status: "aktiv",
+    country: "Indonesien",
+    countryIds: ["360"],
+    lat: -2.83,
+    lon: 122.16,
+    operator: "Chinesisch-indonesische Betreiber, u. a. Tsingshan und Huayou",
+    method: "Nickelhütten und Drucklaugung, die Kobalt als Nebenprodukt gewinnt",
+    summary:
+      "Indonesien ist durch Nickelerz zum zweitgrößten Kobaltlieferanten aufgestiegen. Im Industriepark auf Sulawesi arbeiten Zehntausende; am 24. Dezember 2023 explodierte ein Ofen einer Hütte und tötete 21 Arbeiter.",
+    dangers: [
+      {
+        type: "chemie",
+        label: "Explosionen und Brände",
+        detail: "Hütten und Laugungsanlagen arbeiten unter hohem Tempo; 2023 die bisher schwerste Explosion.",
+        level: 2,
+      },
+      {
+        type: "chemie",
+        label: "Kohlekraftwerke und Abraum",
+        detail: "Eigene Kohlekraftwerke versorgen den Park; Abraum und Abwasser belasten Küste und Meer.",
+        level: 2,
+      },
+    ],
+    sourceIds: ["wp-morowali"],
+  },
+  {
+    id: "kokkola-kobalt",
+    name: "Kobaltraffinerie Kokkola",
+    commodities: ["kobalt"],
+    kind: "industrie",
+    status: "aktiv",
+    country: "Finnland",
+    countryIds: ["246"],
+    lat: 63.84,
+    lon: 23.13,
+    operator: "Umicore",
+    method: "Raffination von Kobalthydroxid zu Kobaltchemikalien",
+    uses: ["Batteriekathoden für Europas Autoindustrie", "Hartmetall und Katalysatoren"],
+    summary:
+      "Die größte Kobaltraffinerie außerhalb Chinas. Ein großer Teil des Rohstoffs kommt aus dem Kongo; hier wird er zu Chemikalien für Batterien.",
+    dangers: [
+      {
+        type: "chemie",
+        label: "Kobaltsalze",
+        detail: "Kobaltsulfat und -chlorid sind als krebserzeugend und erbgutverändernd eingestuft.",
+        level: 1,
+      },
+    ],
+    sourceIds: ["wp-kokkola"],
   },
 ]

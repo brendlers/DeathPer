@@ -2,9 +2,12 @@ import { ExternalLinkIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { ANIMALS, ANIMAL_SITES, ANIMAL_BY_ID } from "@/data/animals"
+import { EVENTS } from "@/data/events"
 import { EXPLOSIVES } from "@/data/explosives"
 import { HOTSPOTS } from "@/data/hotspots"
 import { MINING_SITES } from "@/data/mines"
+import { PATHOGEN_SITES } from "@/data/pathogen-sites"
+import { PATHOGEN_BY_ID, PATHOGENS } from "@/data/pathogens"
 import { PRODUCTS } from "@/data/products"
 import { REGION_PROFILES, THEME_BY_ID } from "@/data/regions"
 import { SOURCE_KIND_LABEL, SOURCES } from "@/data/sources"
@@ -53,8 +56,8 @@ const GROUPS: { title: string; text: string; ids: string[] }[] = [
   },
   {
     title: "Rohstoffe (Globus)",
-    text: "Bergbau, Verarbeitung und Handel von Gold, Silber, Diamanten und Seltenen Erden; Unglücke und Menschenrechtsberichte.",
-    ids: ["usgs-mcs", "wgc", "kp-stats", "silver-institute", "iea-minerals", "global-witness", "gw-myanmar-ree", "hrw-marange", "hrw-mining", "emj-grasberg", "daily-maverick-stilfontein", "afp-potosi", "unep-mercury"],
+    text: "Bergbau, Verarbeitung und Handel von Gold, Silber, Diamanten, Seltenen Erden und Kobalt; Unglücke und Menschenrechtsberichte.",
+    ids: ["usgs-mcs", "wgc", "kp-stats", "silver-institute", "iea-minerals", "global-witness", "gw-myanmar-ree", "hrw-marange", "hrw-mining", "emj-grasberg", "daily-maverick-stilfontein", "afp-potosi", "unep-mercury", "msf-zamfara", "cobalt-institute", "amnesty-cobalt", "raid-uk", "wp-kongo-bergbau", "wp-kamoto", "wp-mutanda", "wp-tenke", "wp-huayou", "wp-managem", "wp-moa", "wp-murrin", "wp-ambatovy", "wp-morowali", "wp-kokkola"],
   },
   {
     title: "Wildtiere und Krankheitsüberträger (Globus)",
@@ -62,9 +65,24 @@ const GROUPS: { title: string; text: string; ids: string[] }[] = [
     ids: ["who-malaria", "who-dengue", "who-vector", "who-rabies", "who-snakebite", "chippaux-2008", "who-schisto", "who-chagas", "who-leish", "who-hat", "who-cchf", "ecdc-tbe", "isaf", "crocbite", "conversation-crocs", "bombieri-2019", "packer-2005", "mongabay-bahraich", "japantimes-bears", "nina-wolves", "iucn-hwc", "pib-wildlife", "dailymirror-elephants", "fenner-1996", "iihs-animals", "wvc-europe"],
   },
   {
+    title: "Katastrophen (Globus)",
+    text: "Explosionen, Chemie- und Strahlenunfälle, Grubenunglücke, Dammbrüche und Anschläge.",
+    ids: ["wp-explosionen", "uems", "ns-halifax", "nps-port-chicago", "csb", "emars", "wp-delft", "wp-bergbau", "wise-tailings", "ranaplaza", "wp-bhopal", "env-minamata", "unscear", "iaea", "wp-kyschtym", "opcw", "hrw-anfal", "wp-lockerbie", "wp-mogadischu-2017", "aoav", "gti", "wp-explosions-en", "wp-munition", "wp-feuerwerk", "wp-pipelines", "wp-industrie", "wp-bergbau-en", "wp-dammbrueche", "wp-banqiao", "wp-vajont", "wp-derna", "wp-einstuerze", "wp-erdrutsche", "wp-methanol", "wp-diethylenglykol", "wp-toxic-oil", "wp-probo-koala", "wp-nyos", "wp-strahlung", "wp-hiroshima", "wp-ghouta", "wp-terror", "wp-terror-de"],
+  },
+  {
+    title: "Seuchenorte (Globus)",
+    text: "Studien zu einzelnen Ausbrüchen und Entdeckungen; die übrigen Erregerquellen stehen unter Krankheitserreger.",
+    ids: ["meselson-1994", "faria-2014", "satoh-2009", "wp-epidemien", "wp-ehec"],
+  },
+  {
     title: "Regionen (Globus)",
     text: "Konflikte, Minen, Hunger, Seuchen und Reisewarnungen nach Ort.",
     ids: ["acled", "ucdp", "landmine-monitor", "gti", "ipc", "who-outbreaks", "iaea", "aa-reise"],
+  },
+  {
+    title: "Gefährliche Orte (Globus)",
+    text: "Fluchtrouten, vergiftete Städte und Flüsse, Jademinen und Kriminalität an einzelnen Orten.",
+    ids: ["unhcr-mittelmeer", "wp-darien", "wp-hpakant", "pureearth", "who-lead", "wp-norilsk", "wp-kabwe", "wp-la-oroya", "wp-dzerzhinsk", "wp-agbogbloshie", "wp-citarum", "wp-ciudad-juarez", "wp-port-moresby"],
   },
 ]
 
@@ -90,6 +108,13 @@ function usage(id: string): string[] {
         (e) => e.name
       )
     )
+    .concat(PATHOGENS.filter((p) => p.sourceIds.includes(id)).map((p) => p.name))
+    .concat(
+      PATHOGEN_SITES.filter((s) => s.sourceIds.includes(id)).map(
+        (s) => `${PATHOGEN_BY_ID[s.pathogenId].name}: ${s.name}`
+      )
+    )
+    .concat(EVENTS.filter((e) => e.sourceIds.includes(id)).map((e) => e.title))
     .concat(
       REGION_PROFILES.filter((r) => r.sourceIds.includes(id)).map(
         (r) => `${r.country} (${THEME_BY_ID[r.theme].label})`

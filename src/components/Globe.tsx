@@ -46,6 +46,16 @@ export function MarkerGlyph({
       const s = r * 1.3
       return <polygon points={`0,${-s} ${s * 0.9},${s * 0.6} ${-s * 0.9},${s * 0.6}`} {...props} />
     }
+    case "cross": {
+      const s = r * 1.2
+      const t = s * 0.4
+      return (
+        <polygon
+          points={`${-t},${-s} ${t},${-s} ${t},${-t} ${s},${-t} ${s},${t} ${t},${t} ${t},${s} ${-t},${s} ${-t},${t} ${-s},${t} ${-s},${-t} ${-t},${-t}`}
+          {...props}
+        />
+      )
+    }
     default:
       return <circle r={r} {...props} />
   }

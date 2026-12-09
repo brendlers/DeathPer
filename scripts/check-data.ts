@@ -6,9 +6,11 @@ import { createRequire } from "node:module"
 import { geoContains, geoDistance } from "d3-geo"
 import { feature } from "topojson-client"
 import { ANIMAL_SITES, ANIMALS } from "../src/data/animals.ts"
+import { EVENTS } from "../src/data/events.ts"
 import { EXPLOSIVES } from "../src/data/explosives.ts"
 import { HOTSPOTS } from "../src/data/hotspots.ts"
 import { COMMODITIES, MINING_SITES } from "../src/data/mines.ts"
+import { PATHOGEN_SITES } from "../src/data/pathogen-sites.ts"
 import { PATHOGENS } from "../src/data/pathogens.ts"
 import { PRODUCTS } from "../src/data/products.ts"
 import { REGION_PROFILES, REGION_THEMES } from "../src/data/regions.ts"
@@ -206,6 +208,35 @@ for (const p of PATHOGENS) {
   checkSources(p.sourceIds, at)
 }
 
+// Erreger auf dem Globus
+dupes(PATHOGEN_SITES.map((s) => s.id), "Erregerorte")
+for (const s of PATHOGEN_SITES) {
+  const at = `Erregerort ${s.id}`
+  if (!/^[a-z0-9-]+$/.test(s.id)) err(at, "ID nur aus Kleinbuchstaben, Ziffern und Bindestrich")
+  if (!PATHOGEN_IDS.has(s.pathogenId)) err(at, `unbekannter Erreger „${s.pathogenId}“`)
+  for (const c of s.countryIds) if (!COUNTRY_IDS.has(c)) err(at, `Land „${c}“ nicht in world-atlas`)
+  if (s.hotspotId && !HOTSPOT_IDS.has(s.hotspotId)) err(at, `unbekannter Ort „${s.hotspotId}“`)
+  checkPoint(s.lat, s.lon, s.countryIds, at)
+  checkSources(s.sourceIds, at)
+}
+
+// Katastrophen
+dupes(EVENTS.map((e) => e.id), "Katastrophen")
+const EXPLOSIVE_IDS = new Set(EXPLOSIVES.map((e) => e.id))
+for (const e of EVENTS) {
+  const at = `Katastrophe ${e.id}`
+  if (!/^[a-z0-9-]+$/.test(e.id)) err(at, "ID nur aus Kleinbuchstaben, Ziffern und Bindestrich")
+  if (!/^\d{4}-\d{2}(-\d{2})?$/.test(e.date) || Number.isNaN(Date.parse(e.date))) err(at, `ungültiges Datum „${e.date}“`)
+  if (e.deaths) checkRange(e.deaths, at)
+  else if (!e.deathsNote) warn(at, "keine Zahl und keine Begründung")
+  for (const c of e.countryIds) if (!COUNTRY_IDS.has(c)) err(at, `Land „${c}“ nicht in world-atlas`)
+  for (const id of e.explosiveIds ?? []) if (!EXPLOSIVE_IDS.has(id)) err(at, `unbekannter Sprengstoff „${id}“`)
+  for (const id of e.productIds ?? []) if (!PRODUCT_IDS.has(id)) err(at, `unbekanntes Produkt „${id}“`)
+  if (e.hotspotId && !HOTSPOT_IDS.has(e.hotspotId)) err(at, `unbekannter Ort „${e.hotspotId}“`)
+  checkPoint(e.lat, e.lon, e.countryIds, at)
+  checkSources(e.sourceIds, at)
+}
+
 // Regionen
 for (const t of REGION_THEMES) {
   dupes(t.categories.map((c) => c.id), `Thema ${t.id}`)
@@ -231,6 +262,6 @@ for (const s of SOURCES) if (!used.has(s.id)) warn(`Quelle ${s.id}`, "wird nirge
 for (const w of warnings) console.warn(`⚠ ${w}`)
 for (const e of errors) console.error(`✖ ${e}`)
 console.log(
-  `\n${PRODUCTS.length} Produkte, ${HOTSPOTS.length} Orte, ${REGION_PROFILES.length} Länderprofile, ${MINING_SITES.length} Abbau- und Industriestandorte, ${ANIMALS.length} Tierarten an ${ANIMAL_SITES.length} Orten, ${EXPLOSIVES.length} Sprengstoffe, ${PATHOGENS.length} Erreger, ${SOURCES.length} Quellen: ${errors.length} Fehler, ${warnings.length} Warnungen`
+  `\n${PRODUCTS.length} Produkte, ${HOTSPOTS.length} Orte, ${REGION_PROFILES.length} Länderprofile, ${MINING_SITES.length} Abbau- und Industriestandorte, ${ANIMALS.length} Tierarten an ${ANIMAL_SITES.length} Orten, ${EXPLOSIVES.length} Sprengstoffe, ${PATHOGENS.length} Erreger an ${PATHOGEN_SITES.length} Orten, ${EVENTS.length} Katastrophen, ${SOURCES.length} Quellen: ${errors.length} Fehler, ${warnings.length} Warnungen`
 )
 process.exit(errors.length ? 1 : 0)

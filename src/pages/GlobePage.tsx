@@ -8,7 +8,10 @@ import {
   type CountryLayer,
   type RegionSlot,
 } from "@/components/Globe"
+import { EventLayer } from "@/components/globe/EventLayer"
 import { MiningLayer } from "@/components/globe/MiningLayer"
+import { OverviewLayer } from "@/components/globe/OverviewLayer"
+import { PathogenLayer } from "@/components/globe/PathogenLayer"
 import { WildlifeLayer } from "@/components/globe/WildlifeLayer"
 import { hotspotPoint, listParam, toggleInList } from "@/components/globe/helpers"
 import { DangerList, FilterChip } from "@/components/globe/shared"
@@ -37,10 +40,16 @@ import {
 import { countryCentroid, type LonLat } from "@/lib/geo"
 import { cn } from "@/lib/utils"
 
-type Layer = "orte" | "rohstoffe" | "wildtiere" | RegionThemeId
+type PointLayer = "alle" | "orte" | "rohstoffe" | "wildtiere" | "erreger" | "katastrophen"
+type Layer = PointLayer | RegionThemeId
+
+const POINT_LAYER_IDS: PointLayer[] = ["alle", "orte", "rohstoffe", "wildtiere", "erreger", "katastrophen"]
 
 const LAYERS: { id: Layer; label: string }[] = [
+  { id: "alle", label: "Alle Punkte" },
   { id: "orte", label: "Gefährliche Orte" },
+  { id: "katastrophen", label: "Katastrophen" },
+  { id: "erreger", label: "Krankheitserreger" },
   { id: "rohstoffe", label: "Rohstoffe" },
   { id: "wildtiere", label: "Wildtiere" },
   ...REGION_THEMES.map((t) => ({ id: t.id, label: t.label })),
@@ -52,8 +61,13 @@ export function GlobePage() {
   const [hoverCountry, setHoverCountry] = useState<string | null>(null)
 
   const layerParam = params.get("ebene")
-  const layer: Layer = LAYERS.some((l) => l.id === layerParam) ? (layerParam as Layer) : "orte"
-  const theme = layer === "orte" || layer === "rohstoffe" || layer === "wildtiere" ? null : THEME_BY_ID[layer]
+  // Ohne Ebene: alle Punkte; alte Links mit ?ort=… öffnen weiter die Ebene Orte
+  const layer: Layer = LAYERS.some((l) => l.id === layerParam)
+    ? (layerParam as Layer)
+    : params.has("ort") || params.has("gefahr")
+      ? "orte"
+      : "alle"
+  const theme = (POINT_LAYER_IDS as Layer[]).includes(layer) ? null : THEME_BY_ID[layer as RegionThemeId]
 
   const filter = listParam(params, "gefahr") as DangerId[]
   const selected = layer === "orte" ? (HOTSPOTS.find((h) => h.id === params.get("ort")) ?? null) : null
@@ -104,11 +118,11 @@ export function GlobePage() {
       <header className="space-y-2">
         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Globus</h1>
         <p className="max-w-2xl text-muted-foreground">
-          Die gefährlichsten Orte der Erde und was dort tötet: Strahlung, Krieg, Kartelle, Gift.
-          Die Ebene Rohstoffe zeigt, wo Gold, Silber, Diamanten und Seltene Erden abgebaut und
-          verarbeitet werden, die Ebene Wildtiere, wo welches Tier gefährlich wird. Drogen,
-          Pestizide und Sprengstoffe zeigen, wie verschieden dieselbe Gefahr in den Ländern
-          aussieht. Ziehen zum Drehen, anklicken für Details.
+          Wo auf der Erde gestorben wird: gefährliche Orte, Katastrophen von Delft bis Bandar Abbas,
+          Seuchenherde und Ausbrüche, Bergbau und Wildtiere. „Alle Punkte“ zeigt alles auf einmal,
+          die einzelnen Ebenen erklären es. Drogen, Pestizide und Sprengstoffe zeigen, wie
+          verschieden dieselbe Gefahr in den Ländern aussieht. Ziehen zum Drehen, anklicken für
+          Details.
         </p>
       </header>
 
@@ -124,13 +138,14 @@ export function GlobePage() {
             aria-pressed={layer === l.id}
             onClick={() =>
               update({
-                ebene: l.id === "orte" ? null : l.id,
+                ebene: l.id === "alle" ? null : l.id,
                 land: null,
                 ort: null,
                 gefahr: null,
                 rohstoff: null,
                 art: null,
                 tier: null,
+                erreger: null,
                 punkt: null,
               })
             }
@@ -146,8 +161,14 @@ export function GlobePage() {
         ))}
       </div>
 
-      {layer === "rohstoffe" ? (
+      {layer === "alle" ? (
+        <OverviewLayer onOpen={(href) => setParams(new URL(href, window.location.origin).searchParams)} />
+      ) : layer === "rohstoffe" ? (
         <MiningLayer params={params} update={update} />
+      ) : layer === "katastrophen" ? (
+        <EventLayer params={params} update={update} />
+      ) : layer === "erreger" ? (
+        <PathogenLayer params={params} update={update} />
       ) : layer === "wildtiere" ? (
         <WildlifeLayer params={params} update={update} />
       ) : (
@@ -382,7 +403,7 @@ function RegionDetail({
                   <Badge
                     key={h.id}
                     variant="outline"
-                    render={<Link to={`/globus?ort=${h.id}`} />}
+                    render={<Link to={`/globus?ebene=orte&ort=${h.id}`} />}
                     className="gap-1"
                   >
                     <MapPinIcon className="size-3" />

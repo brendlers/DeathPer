@@ -1240,7 +1240,7 @@ export const PATHOGENS: Pathogen[] = [
       "Die Schätzung stammt aus älteren Arbeiten und ist unsicher; gemeldet werden nur die Fälle, die eine Klinik erreichen. Nigeria meldet in jeder Saison mehrere hundert bestätigte Fälle mit einer Sterblichkeit um 18 Prozent.",
     regions: [
       { name: "Nigeria", share: 0.6, note: "Jährliche Saison von Dezember bis April, Schwerpunkt Edo und Ondo" },
-      { name: "Sierra Leone, Liberia, Guinea", share: 0.3, note: "Mano-Fluss-Region, wo das Virus 1969 entdeckt wurde" },
+      { name: "Sierra Leone, Liberia, Guinea", share: 0.3, note: "Mano-Fluss-Region; entdeckt wurde das Virus 1969 in Lassa im Nordosten Nigerias" },
       { name: "Benin, Ghana, Togo, Mali", share: 0.1 },
       { name: "Europa und Nordamerika", share: null, note: "Einzelne eingeschleppte Fälle bei Reisenden, darunter 2016 ein Todesfall in Köln" },
     ],

@@ -51,3 +51,21 @@ export function formatPercent(share: number): string {
   return de({ style: "percent", maximumFractionDigits: 0 }).format(share)
 }
 
+
+const DATE_FORMAT = new Intl.DateTimeFormat("de-DE", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+})
+
+/** ISO-Datum „1917-12-06“ als „6. Dezember 1917“. */
+const MONTH_FORMAT = new Intl.DateTimeFormat("de-DE", { month: "long", year: "numeric", timeZone: "UTC" })
+
+/** „1917-12-06“ → „6. Dezember 1917“; „1996-01“ (nur Monat bekannt) → „Januar 1996“ */
+export function formatDate(iso: string): string {
+  const monthOnly = /^\d{4}-\d{2}$/.test(iso)
+  const d = new Date(`${monthOnly ? `${iso}-01` : iso}T00:00:00Z`)
+  if (Number.isNaN(d.getTime())) return iso
+  return (monthOnly ? MONTH_FORMAT : DATE_FORMAT).format(d)
+}

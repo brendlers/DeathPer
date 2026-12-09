@@ -21,7 +21,7 @@ const NAV = [
 
 const STATS = [
   { value: PRODUCTS.length, label: "Produkte" },
-  { value: HOTSPOTS.length, label: "Orte auf dem Globus" },
+  { value: HOTSPOTS.length, label: "Gefährliche Orte" },
   { value: REGION_PROFILES.length, label: "Länderprofile" },
   { value: SOURCES.length, label: "Quellen" },
 ]
@@ -92,12 +92,13 @@ export function LandingPage() {
               Die Karte
             </p>
             <h2 className="text-3xl font-semibold tracking-tight text-balance">
-              Die gefährlichsten Orte der Erde
+              Wo auf der Erde gestorben wird
             </h2>
             <p className="text-muted-foreground text-pretty">
-              {HOTSPOTS.length} Orte, an denen Bergbau, Drogenhandel, Konflikte oder Gift Menschen
-              töten. Dazu Länderebenen für Drogen, Pestizide und Sprengstoffe. Globus ziehen zum
-              Drehen, Punkt anklicken für Details.
+              {HOTSPOTS.length} gefährliche Orte, dazu Katastrophen von Delft 1654 bis Bandar Abbas
+              2025, Seuchenherde und Ausbrüche, Minen und Wildtiere – alles auf einem Globus. Dazu
+              Länderebenen für Drogen, Pestizide und Sprengstoffe. Globus ziehen zum Drehen, Punkt
+              anklicken für Details.
             </p>
             <Button variant="outline" nativeButton={false} render={<Link to="/globus" />}>
               Globus öffnen

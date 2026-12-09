@@ -1,6 +1,6 @@
 # Übergabe: DeathPer – Daten erweitern
 
-Stand: 9. Dezember 2026 (nach Runde 3). Dieses Dokument beschreibt, wie man Produkte, Giftstoffe, Quellen,
+Stand: 9. Dezember 2026 (nach Runde 6). Dieses Dokument beschreibt, wie man Produkte, Giftstoffe, Quellen,
 Orte, Gefahren, Wildtiere und Ereignisse ergänzt, und was dabei zu beachten ist.
 
 ---
@@ -21,8 +21,8 @@ rechnet Todesfälle in Lieferketten und bei der Nutzung auf einzelne Produkte um
 
 **Seiten:** Startseite `/` (ASCII-Totenkopf, Kennzahlen, Globus) · Entdecken `/entdecken`
 (Tag-Auswahl + Produktkarten) · Produktseite (Rechner, Ursachenanalyse, Todesursachen,
-Gefahrstoffhinweise) · Vergleich · Globus (Ebenen: Gefährliche Orte, Rohstoffe, Wildtiere,
-Drogen, Pestizide, Sprengstoffe) · Sprengstoffe im Überblick `/sprengstoffe` und Steckbrief je
+Gefahrstoffhinweise) · Vergleich · Globus (Ebenen: Alle Punkte, Gefährliche Orte, Katastrophen,
+Krankheitserreger, Rohstoffe, Wildtiere, Drogen, Pestizide, Sprengstoffe) · Sprengstoffe im Überblick `/sprengstoffe` und Steckbrief je
 Stoff `/sprengstoff/<id>` (beide über die Seitenleiste, nicht in der Navigationsleiste) ·
 Krankheitserreger im Überblick `/erreger` und Steckbrief je Erreger `/erreger/<id>` (ebenfalls
 nur über die Seitenleiste) · Methodik · Quellen
@@ -42,9 +42,50 @@ jetzt unter `/entdecken` (Tag-Links: `/entdecken?tags=…`).
 dem Seitenwechsel, und Links auf der Startseite reagierten erst nach Sekunden. Der Globus dreht
 sich außerdem nur, solange er im Bild ist.
 
-**Aktueller Datenbestand:** 37 Produkte, 31 Orte auf dem Globus, 81 Länderprofile in 3 Themen
-(Drogen, Pestizide, Sprengstoffe), 108 Abbau- und Industriestandorte, 23 Tierarten an 120 Orten,
-25 Sprengstoffe einzeln, 31 Krankheitserreger, 127 Quellen.
+**Aktueller Datenbestand:** 37 Produkte, 42 Orte auf dem Globus, 81 Länderprofile in 3 Themen
+(Drogen, Pestizide, Sprengstoffe), 123 Abbau- und Industriestandorte (davon 14 Kobalt),
+23 Tierarten an 145 Orten, 25 Sprengstoffe einzeln, 31 Krankheitserreger (alle an zusammen
+86 Orten), 153 Katastrophen, 197 Quellen. Zusammen 549 Punkte auf dem Globus.
+
+**Runde 6 (9. Dezember 2026): Globus auf 549 Punkte erweitert**
+- **Katastrophen +107:** Explosionen (jetzt auch Gas, Treibstoff, Pipelines, Feuerwerk,
+  Munitionslager), Grubenunglücke von Monongah bis Amasra, Dammbrüche (Johnstown, Vajont,
+  Banqiao, Derna), Einstürze und Müllberg-Rutsche, Gift (Seveso, Nyos, Methanol, Diethylenglykol
+  in Arzneisäften, Probo Koala), Strahlung (Windscale, Three Mile Island, Tōkai) sowie Anschläge
+  und Angriffe (Ypern 1915, Hiroshima und Nagasaki, 11. September, Ghuta). Die Beschreibungen der
+  Arten „Explosion“ und „Anschlag & Angriff“ wurden entsprechend erweitert.
+- **Datum nur mit Monat:** `date` darf jetzt auch `"1996-01"` sein, wenn der Tag unbekannt ist;
+  angezeigt wird „Januar 1996“ (`formatDate` in `src/lib/format.ts`, Prüfung in `check:data`).
+- **Erregerorte +40:** jetzt hat jeder der 31 Erreger mindestens einen Ort (EHEC 2011,
+  Hamburg 1892, Goma 1994, Kikwit, Gulu, Mubende, Pasteur 1885 …).
+- **Wildtierorte +25**, vor allem außerhalb Asiens und Afrikas und für Krankheitsüberträger.
+- **Gefährliche Orte +11:** Darién-Lücke, zentrales Mittelmeer, Hpakant, Ciudad Juárez,
+  Port Moresby, Norilsk, Kabwe, La Oroya, Dserschinsk, Agbogbloshie, Citarum.
+- **Neuer Rohstoff Kobalt** (Form `cross`, Produkt `kobalt`) mit 14 Standorten von Kolwezi über
+  Bou Azzer und Morowali bis zu den Raffinerien in Tongxiang und Kokkola; dazu Zamfara (Gold,
+  Bleivergiftung 2010).
+- 50 neue Quellen, alle am 9. Dezember 2026 mit Status 200 geprüft; viele davon Wikipedia-Listen
+  (Gruppen „Katastrophen“, „Rohstoffe“, „Seuchenorte“ und neu „Gefährliche Orte“ auf der
+  Quellenseite). Der Ort Nyos hat jetzt eine Quelle.
+
+**Runde 5 (9. Dezember 2026): mehr Punkte auf dem Globus**
+- **Ebene „Alle Punkte“** ist jetzt Standard auf `/globus` und der Globus der Startseite: alle
+  fünf Punktebenen auf einmal, je Ebene eine Form und Farbe (Orte behalten ihre Gefahrenfarbe).
+  Ein Klick öffnet den Punkt in seiner Ebene. Alte Links `/globus?ort=…` öffnen weiter die
+  Ebene Orte; neue Links setzen `ebene=orte`. Code: `src/components/globe/OverviewLayer.tsx`,
+  Punktbausteine in `src/components/globe/points.tsx`.
+- **Ebene „Katastrophen“** (`src/data/events.ts`, `EventLayer.tsx`): 46 Ereignisse von Delft 1654
+  bis Bandar Abbas 2025 – Explosionen, Anschläge und Giftgasangriffe, Gift- und Strahlenunfälle,
+  Grubenunglücke, Dammbrüche, Rana Plaza. Datentyp wie in 3.6 vorgeschlagen, mit Koordinaten und
+  Verweisen auf Sprengstoffe, Produkte und Orte. Größe des Markers = Tote (logarithmisch).
+  URL: `/globus?ebene=katastrophen&art=anschlag&punkt=<id>`.
+- **Ebene „Krankheitserreger“** (`src/data/pathogen-sites.ts`, `PathogenLayer.tsx`): 46 Orte für
+  21 Erreger – Dauerherde, Ausbrüche seit 2000 und Seuchengeschichte. Form = Art des Erregers,
+  Farbe = Art des Orts. URL: `/globus?ebene=erreger&erreger=ebola&punkt=<id>`.
+- Neue Markerform `cross` in `MarkerGlyph` (Prionen, Katastrophen-Übersicht, Grube/Damm).
+- 20 neue Quellen (Gruppen „Katastrophen“ und „Seuchenorte“ auf der Quellenseite), darunter
+  einige Wikipedia-Artikel für historische Unglücke. Die Quellenseite zählt jetzt auch Erreger,
+  Erregerorte und Katastrophen unter „Verwendet bei“.
 
 **Runde 4 (9. Dezember 2026):**
 - **Krankheitserreger:** 31 Erreger in `src/data/pathogens.ts` – 15 Viren, 10 Bakterien,
@@ -310,8 +351,8 @@ damit die Punkte auf dem Globus eindeutig bleiben.
 
 ### 3.4a Länderebene auf dem Globus (regionale Unterschiede)
 
-Der Globus hat sechs Ebenen: „Gefährliche Orte“, „Rohstoffe“ und „Wildtiere“ (Punkte, siehe
-3.4, 3.5, 3.5a) und die Themen Drogen, Pestizide, Sprengstoffe (Länder eingefärbt).
+Der Globus hat neun Ebenen: „Alle Punkte“, „Gefährliche Orte“, „Katastrophen“, „Krankheitserreger“, „Rohstoffe“ und „Wildtiere“ (Punkte, siehe
+3.4, 3.5, 3.5a, 3.6, 3.6a) und die Themen Drogen, Pestizide, Sprengstoffe (Länder eingefärbt).
 URL: `/globus?ebene=drogen&land=170`.
 
 - **Thema** (`REGION_THEMES` in `regions.ts`): Frage, die die Färbung beantwortet, und
@@ -370,7 +411,7 @@ URL: `/globus?ebene=rohstoffe&rohstoff=gold,silber&art=kleinbergbau&punkt=<id>`.
 ```ts
 {
   id: "stilfontein", name: "Stilfontein (Buffelsfontein)",
-  commodities: ["gold"],             // "gold" | "silber" | "diamant" | "seltene-erden"; erster = Form
+  commodities: ["gold"],             // "gold" | "silber" | "diamant" | "seltene-erden" | "kobalt"; erster = Form
   kind: "kleinbergbau",              // "industriell" | "kleinbergbau" | "industrie" (Verarbeitung, Handel)
   status: "stillgelegt",             // "aktiv" | "stillgelegt" | "historisch" | "projekt" (nicht aktiv = Ring)
   country: "Südafrika", countryIds: ["710"], lat: -26.84, lon: 26.78,
@@ -383,7 +424,7 @@ URL: `/globus?ebene=rohstoffe&rohstoff=gold,silber&art=kleinbergbau&punkt=<id>`.
 ```
 
 - Ein neuer Rohstoff braucht einen Eintrag in `COMMODITIES` mit freier Form (`circle`,
-  `square`, `diamond`, `triangle` sind vergeben; dann eine neue Form in `MarkerGlyph` in
+  `square`, `diamond`, `triangle`, `cross` sind vergeben; dann eine neue Form in `MarkerGlyph` in
   `Globe.tsx` ergänzen) und ein Produkt (`productId`).
 - `check:data` warnt, wenn ein Punkt mehr als 150 km vom angegebenen Land entfernt liegt.
   Küsten- und Grenzorte dürfen etwas außerhalb der groben 110m-Karte liegen.
@@ -470,30 +511,35 @@ Quelle `trba` wird von `check:data` automatisch als verwendet gezählt, sobald `
 - Bei Erregern ohne Jahreswert (Ebola, Marburg, Pocken) `deathsPerYear: null` setzen und die
   Gesamtzahl aller Ausbrüche in `deathsNote` erklären.
 
-### 3.6 Ereignisse (Katastrophen, Unglücke)
-
-**Noch kein eigener Datentyp.** Bisher stehen Ereignisse nur als Text in `summary` von Orten
-(Beirut 2020, Bhopal 1984, Nyos 1986) oder in Produkt-`notes`. Vorschlag für den nächsten Schritt:
+### 3.6 Katastrophen (`events.ts`)
 
 ```ts
-// in hotspots.ts am Hotspot ergänzen oder als eigene Datei events.ts mit lat/lon
-interface DisasterEvent {
-  id: string; title: string
-  date: string                 // ISO, z. B. "1984-12-03"
-  deaths: Range | null
-  hotspotId?: string           // Ort auf dem Globus
-  productIds?: string[]        // verursachendes Produkt
-  cause: CauseId
-  summary: string; sourceIds: string[]
+{
+  id: "texas-city-1947", title: "Katastrophe von Texas City",
+  kind: "explosion",               // explosion · anschlag · gift · strahlung · einsturz (fest, bestimmt Form/Farbe)
+  date: "1947-04-16",              // ISO, Pflicht; "1996-01", wenn nur der Monat bekannt ist
+  place: "Texas City, Texas", country: "USA", countryIds: ["840"], lat: 29.38, lon: -94.89,
+  deaths: n(581, 581, 600),        // n(best, low, high) oder null + deathsNote
+  deathsNote: "Mindestens 581 Tote …",
+  summary: "Zwei bis vier Sätze.",
+  cause: "arbeitsunfall",          // Ursachenkategorie wie bei Produkten
+  explosiveIds: [], productIds: ["ammoniumnitrat"], hotspotId: "…",
+  sourceIds: ["wp-explosionen"],
 }
 ```
 
-Damit wären eine Zeitleiste auf der Ortsseite, Ereignisse als eigene Ebene auf dem Globus und
-„Bekannte Katastrophen“ auf Produktseiten möglich. Kandidaten: Tschernobyl 1986, Bhopal 1984,
-Seveso 1976, Minamata (Quecksilber), Halifax 1917, Texas City 1947, Toulouse 2001,
-Tianjin 2015, Beirut 2020, Lac-Mégantic 2013 (Öl-Zug), Soma 2014 (Kohlegrube), Rana Plaza 2013
-(Textil), Brumadinho 2019 (Damm einer Eisenerzmine), Hpakant 2020 (Jademine), Nyos 1986.
-Quellen: eMARS (EU-Chemieunfälle), Berichte der jeweiligen Untersuchungskommissionen.
+- Bei Anschlägen nur Sprengstoffnamen, nie Bauweise, Menge oder Zündung; bei Giftgasangriffen
+  keine Mengen. Mengen stehen nur bei Unglücken mit gelagertem Gut (Dünger, Munition).
+- Kandidaten für später: Brände in Textilfabriken (Triangle Shirtwaist, Tazreen, Ali Enterprises;
+  bräuchten eine eigene Art), Chemieunfälle aus eMARS, Kakhovka 2023; „Bekannte Katastrophen“
+  auf Produkt- und Sprengstoffseiten (Daten sind über `productIds`/`explosiveIds` schon verknüpft).
+
+### 3.6a Erreger auf dem Globus (`pathogen-sites.ts`)
+
+Ein Ort gehört zu genau einem Erreger (`pathogenId`). `kind`: `dauerherd` (jedes Jahr viele
+Tote), `ausbruch` (seit 2000), `historisch` (Ring). Texte greifen `outbreaks` und Regionalanteile
+aus `pathogens.ts` auf; Zahlen dort und hier gleich halten. Keine Labore oder Bestände eintragen,
+in denen Erreger heute lagern. Erreger ohne Ort fehlen einfach in der Ebene.
 
 ---
 
@@ -508,8 +554,9 @@ markiert diese Codes als „deleted“, weil das UN-GHS sie ersetzt hat. Solange
 übernimmt, H201 usw. verwenden. Feuerwerk trägt keine CLP-Kennzeichnung (Pyrotechnik-Richtlinie,
 F1–F4). Kandidaten: Landminen als eigenes Produkt, Munitionslager-Explosionen als Ereignisse.
 
-**Weitere Rohstoffe für die Ebene Rohstoffe:** Kobalt (Produkt existiert schon, Standorte fehlen),
-Jade (Hpakant), Lithium, Kupfer, Zinn (Bangka), Coltan, Glimmer (Jharkhand), Kohle.
+**Weitere Rohstoffe für die Ebene Rohstoffe:** Jade (Hpakant), Lithium, Kupfer, Zinn (Bangka),
+Coltan, Glimmer (Jharkhand), Kohle. Alle brauchen ein Produkt und eine freie Markerform (die fünf
+vorhandenen Formen sind in der Rohstoffebene jetzt alle vergeben, also neue Form in `MarkerGlyph`).
 
 **Wildtiere:** Rangliste als eigene Seite (heute nur im Globus-Panel); weitere Tiere (Bienen und
 Wespen, Pferde und Rinder als Unfallursache, Kegelschnecken, Pfeilgiftfrösche) und weitere Orte
@@ -526,8 +573,14 @@ Baumwolle.
 aus vorhandenen Rohstoffen (Gold + Kobalt + Strom …); die Toten pro Gerät ergeben sich aus den
 Bestandteilen.
 
-**Weitere Orte:** Darién-Lücke (Migrationsroute), zentrales Mittelmeer, Hpakant (Myanmar),
-Ciudad Juárez, Port Moresby, Brumadinho, Minamata, Seveso, Norilsk (Schwermetalle).
+**Erregerorte:** Jeder Erreger hat jetzt einen Ort. Bei den Bakterien ohne Ausbruchsort
+(Pneumokokken, Staphylococcus aureus, Klebsiella) stehen ungefähre Dauerherde; hier wären
+konkrete Studienorte besser. Lassa: Die Entdeckung 1969 ist jetzt in `pathogens.ts` und als Ort
+korrekt in Lassa (Borno) verortet.
+
+**Weitere Orte:** Brumadinho, Minamata, Seveso und Bhopal stehen als Katastrophen auf dem
+Globus; als Orte mit heutiger Gefahr fehlen noch z. B. Caracas, Tierra Caliente (Mexiko),
+Linfen, Sumqayıt, Lake Kivu (Methan) und der Sahara-Migrationsweg über Agadez.
 Minenländer (Afghanistan, Kambodscha, Bosnien) stehen jetzt als Länderprofile in der Ebene
 Sprengstoffe; eigene Orte sind optional.
 
@@ -588,8 +641,12 @@ Sprengstoffe; eigene Orte sind optional.
   und `helpers.tsx` (Funktionen, getrennt wegen der Fast-Refresh-Lint-Regel).
 - `npm run check:data` prüft die Daten (Node lädt die TS-Dateien direkt; `scripts/ts-resolve.mjs`
   ergänzt die fehlenden `.ts`-Endungen). Fehler brechen ab, Warnungen nicht. Offene Warnungen:
-  Atrazin/Mancozeb/Seltene Erden ohne Zahl (gewollt), Ort Nyos ohne Quelle.
+  Atrazin/Mancozeb/Seltene Erden ohne Zahl (gewollt).
   UI-Tests gibt es nicht.
+- Die Global Terrorism Database (start.umd.edu) ließ sich am 9. Dezember 2026 automatisch nicht
+  aufrufen (Zertifikatsfehler) und ist deshalb nicht als Quelle eingetragen; Anschläge stützen
+  sich auf AOAV, Global Terrorism Index und Wikipedia. DOI-Links (Meselson, Faria, Satoh) wurden
+  über die DOI-Handle-API geprüft; die Verlage antworten Skripten mit 403.
 - `baua.de` (Quelle `trba`) beantwortet automatisierte Aufrufe mit 403; die URL lässt sich nur
   im Browser prüfen. Alle übrigen Erregerquellen wurden am 9. Dezember 2026 mit Status 200 geprüft.
 - Die Quellen `fenner-1996` (Quallen) und `conversation-crocs` (Skorpione, Chippaux) tragen

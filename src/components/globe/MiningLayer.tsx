@@ -126,7 +126,7 @@ export function MiningLayer({ params, update }: { params: URLSearchParams; updat
             onSelect={(id) => update({ punkt: id })}
             focus={selected ? [selected.lon, selected.lat] : null}
             legend={<MiningLegend />}
-            ariaLabel="Globus mit Abbaugebieten und Industriestandorten für Gold, Silber, Diamanten und Seltene Erden. Ziehen zum Drehen."
+            ariaLabel="Globus mit Abbaugebieten und Industriestandorten für Gold, Silber, Diamanten, Seltene Erden und Kobalt. Ziehen zum Drehen."
           />
           <div className="mt-2 sm:hidden">
             <MiningLegend />
