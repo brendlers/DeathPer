@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react"
 import { NavLink, useLocation } from "react-router"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { EXPLOSIVES, ROLE_META, type ExplosiveRole } from "@/data/explosives"
+import { EXPLOSIVES } from "@/data/explosives"
 import { CATEGORIES, PRODUCTS } from "@/data/products"
 import { productStats } from "@/lib/calc"
 import { formatNumber } from "@/lib/format"
@@ -32,6 +32,13 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
               {cat}
             </h2>
             <ul className="space-y-0.5">
+              {cat === "Sprengstoffe" && (
+                <li>
+                  <NavLink to="/sprengstoffe" end onClick={onNavigate} className={itemClass}>
+                    Alle im Überblick
+                  </NavLink>
+                </li>
+              )}
               {PRODUCTS.filter((p) => p.category === cat).map((p) => {
                 const perYear = productStats(p).perYear.gesamt.best
                 return (
@@ -39,12 +46,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                     <NavLink
                       to={`/produkt/${p.id}`}
                       onClick={onNavigate}
-                      className={({ isActive }) =>
-                        cn(
-                          "flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-sm transition-colors hover:bg-muted",
-                          isActive && "bg-muted font-medium"
-                        )
-                      }
+                      className={itemClass}
                     >
                       <span>{p.name}</span>
                       <span
@@ -57,8 +59,16 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                   </li>
                 )
               })}
+              {/* Einzelne Sprengstoffe auf derselben Ebene wie die Produkte, alphabetisch */}
+              {cat === "Sprengstoffe" &&
+                EXPLOSIVES_SORTED.map((e) => (
+                  <li key={e.id}>
+                    <NavLink to={`/sprengstoff/${e.id}`} onClick={onNavigate} className={itemClass}>
+                      {e.name}
+                    </NavLink>
+                  </li>
+                ))}
             </ul>
-            {cat === "Sprengstoffe" && <ExplosiveNav onNavigate={onNavigate} />}
           </div>
         ))}
       </div>
@@ -66,48 +76,10 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   )
 }
 
-const linkClass = ({ isActive }: { isActive: boolean }) =>
+const itemClass = ({ isActive }: { isActive: boolean }) =>
   cn(
-    "block rounded-md px-2 py-1 text-sm transition-colors hover:bg-muted",
+    "flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-sm transition-colors hover:bg-muted",
     isActive && "bg-muted font-medium"
   )
 
-/** Einzelne Sprengstoffe unter der Kategorie, nach Typ gruppiert. */
-function ExplosiveNav({ onNavigate }: { onNavigate?: () => void }) {
-  const roles = Object.keys(ROLE_META) as ExplosiveRole[]
-  return (
-    <div className="mt-3 ml-2 space-y-3 border-l pl-2">
-      <NavLink
-        to="/sprengstoffe"
-        end
-        onClick={onNavigate}
-        className={({ isActive }) =>
-          cn(
-            "flex items-center justify-between rounded-md px-2 py-1 text-sm transition-colors hover:bg-muted",
-            isActive ? "bg-muted font-medium" : "text-muted-foreground"
-          )
-        }
-      >
-        <span>Alle {EXPLOSIVES.length} Stoffe im Überblick</span>
-      </NavLink>
-      {roles.map((r) => {
-        const members = EXPLOSIVES.filter((e) => e.role === r)
-        if (members.length === 0) return null
-        return (
-          <div key={r}>
-            <h3 className="mb-0.5 px-2 text-[11px] text-muted-foreground">{ROLE_META[r].label}</h3>
-            <ul className="space-y-0.5">
-              {members.map((e) => (
-                <li key={e.id}>
-                  <NavLink to={`/sprengstoff/${e.id}`} onClick={onNavigate} className={linkClass}>
-                    {e.name}
-                  </NavLink>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )
-      })}
-    </div>
-  )
-}
+const EXPLOSIVES_SORTED = [...EXPLOSIVES].sort((a, b) => a.name.localeCompare(b.name, "de"))

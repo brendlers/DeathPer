@@ -56,8 +56,9 @@ sich außerdem nur, solange er im Bild ist.
   Krokodile und andere gefährlich sind. „Rehe mit Tollwut“ gibt es als Gefahr praktisch nicht:
   Hirsche und Rehe töten durch Wildunfälle und als Zeckenwirte. Tollwut steht bei Hunden,
   Fledermäusen und bei Füchsen, Waschbären und Schakalen.
-- **Sprengstoffe einzeln:** 25 Explosivstoffe stehen in der Seitenleiste unter „Sprengstoffe“,
-  nach Typ gruppiert (Initial-, brisanter Sprengstoff, Treibmittel, pyrotechnischer Satz).
+- **Sprengstoffe einzeln:** 25 Explosivstoffe stehen in der Seitenleiste in der Liste
+  „Sprengstoffe“, auf derselben Ebene wie die Produkte: erst „Alle im Überblick“, dann die
+  Produkte, dann die Stoffe alphabetisch. Keine Untergruppen oder Einrückung (gewünscht).
   Jeder hat einen Steckbrief `/sprengstoff/<id>`: typische Nutzung, Hersteller, Einsatzregionen,
   Unglücke und Anschläge, UN-Klasse, CLP-Einstufung, verwandte Stoffe. Die Übersicht
   `/sprengstoffe` zeigt die Matrix Typ × Nutzung (Militär, Zivil, Pyrotechnik, improvisiert)
@@ -375,7 +376,7 @@ URL: `/globus?ebene=rohstoffe&rohstoff=gold,silber&art=kleinbergbau&punkt=<id>`.
 
 Steckbrief `/sprengstoff/<id>` (`ExplosivePage.tsx`), Übersicht `/sprengstoffe`
 (`ExplosivesPage.tsx`, Filter `?nutzung=militaer&typ=brisant`). Ein neuer Eintrag erscheint
-automatisch in der Seitenleiste unter seinem Typ; Bausteine in `src/components/ExplosiveFacts.tsx`.
+automatisch alphabetisch in der Seitenleiste unter „Sprengstoffe“; Bausteine in `src/components/ExplosiveFacts.tsx`.
 
 - **`role`** (Typ): `initial` · `brisant` · `treibmittel` · `pyrotechnisch`.
   **`uses`** (mehrere): `militaer` · `zivil` · `pyrotechnik` · `improvisiert`.
