@@ -3,6 +3,8 @@
 Webapp, die Todesfälle in Lieferketten und bei der Nutzung auf einzelne Produkte umrechnet
 (pro Karat, pro Gramm, pro Line, pro Schachtel …).
 
+--> https://brendlers.github.io/DeathPer/sprengstoffe
+
 React 19 · Vite · TypeScript · Tailwind CSS v4 · shadcn/ui (Base UI) · React Router
 
 ```bash
