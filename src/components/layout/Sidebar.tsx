@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react"
 import { NavLink, useLocation } from "react-router"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { EXPLOSIVES } from "@/data/explosives"
+import { PATHOGENS } from "@/data/pathogens"
 import { CATEGORIES, PRODUCTS } from "@/data/products"
 import { productStats } from "@/lib/calc"
 import { formatNumber } from "@/lib/format"
@@ -71,6 +72,35 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
             </ul>
           </div>
         ))}
+
+        {/* Krankheitserreger: eigene Kategorie, Übersicht zuerst, dann die Erreger alphabetisch */}
+        <div>
+          <h2 className="mb-2 px-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+            Krankheitserreger
+          </h2>
+          <ul className="space-y-0.5">
+            <li>
+              <NavLink to="/erreger" end onClick={onNavigate} className={itemClass}>
+                Alle im Überblick
+              </NavLink>
+            </li>
+            {PATHOGENS_SORTED.map((p) => (
+              <li key={p.id}>
+                <NavLink to={`/erreger/${p.id}`} onClick={onNavigate} className={itemClass}>
+                  <span>{p.name}</span>
+                  <span
+                    className="text-xs text-muted-foreground tabular-nums"
+                    title="Tote pro Jahr (beste Schätzung)"
+                  >
+                    {p.deathsPerYear && p.deathsPerYear.best > 0
+                      ? `${formatNumber(p.deathsPerYear.best)}/J.`
+                      : "–"}
+                  </span>
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </ScrollArea>
   )
@@ -83,3 +113,4 @@ const itemClass = ({ isActive }: { isActive: boolean }) =>
   )
 
 const EXPLOSIVES_SORTED = [...EXPLOSIVES].sort((a, b) => a.name.localeCompare(b.name, "de"))
+const PATHOGENS_SORTED = [...PATHOGENS].sort((a, b) => a.name.localeCompare(b.name, "de"))

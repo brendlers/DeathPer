@@ -24,7 +24,8 @@ rechnet Todesfälle in Lieferketten und bei der Nutzung auf einzelne Produkte um
 Gefahrstoffhinweise) · Vergleich · Globus (Ebenen: Gefährliche Orte, Rohstoffe, Wildtiere,
 Drogen, Pestizide, Sprengstoffe) · Sprengstoffe im Überblick `/sprengstoffe` und Steckbrief je
 Stoff `/sprengstoff/<id>` (beide über die Seitenleiste, nicht in der Navigationsleiste) ·
-Methodik · Quellen
+Krankheitserreger im Überblick `/erreger` und Steckbrief je Erreger `/erreger/<id>` (ebenfalls
+nur über die Seitenleiste) · Methodik · Quellen
 
 **Startseite (7. Dezember 2026):** Eigene Seite ohne Sidebar (`src/pages/LandingPage.tsx`).
 Der Totenkopf ist ein Signed Distance Field, das per Raymarching in Zeichen gerendert wird
@@ -43,7 +44,21 @@ sich außerdem nur, solange er im Bild ist.
 
 **Aktueller Datenbestand:** 37 Produkte, 31 Orte auf dem Globus, 81 Länderprofile in 3 Themen
 (Drogen, Pestizide, Sprengstoffe), 108 Abbau- und Industriestandorte, 23 Tierarten an 120 Orten,
-25 Sprengstoffe einzeln, 97 Quellen.
+25 Sprengstoffe einzeln, 31 Krankheitserreger, 127 Quellen.
+
+**Runde 4 (9. Dezember 2026):**
+- **Krankheitserreger:** 31 Erreger in `src/data/pathogens.ts` – 15 Viren, 10 Bakterien,
+  3 Pilze, 1 Parasit, 1 Prion und 1 ausgerotteter Erreger (Pocken). Je Erreger: Tote pro Jahr
+  mit Bezugsjahr, regionale Aufschlüsselung nach WHO-Regionen, Übertragungswege,
+  Basisreproduktionszahl R₀, Letalität, Inkubationszeit, Reservoir, Impfung, Behandlung,
+  Vorbeugung, Risikogruppe nach Biostoffverordnung, Meldepflicht, verursachte Krebsarten und
+  bekannte Ausbrüche. Übersicht `/erreger` mit Rangliste und Filtern, Steckbrief
+  `/erreger/<id>`; beides in der Seitenleiste unter „Krankheitserreger“.
+- **Grenze bei den Inhalten:** Die minimale Infektionsdosis (ID50) ist bewusst nicht enthalten –
+  das Gegenstück zur tödlichen Dosis bei Giftstoffen. R₀ und Übertragungsweg beantworten die
+  Frage nach der Ansteckbarkeit. Beide Erregerseiten sagen das offen.
+- **Risikogruppen 1–4** nach Biostoffverordnung (TRBA 460/462/464/466) übernehmen die Rolle,
+  die bei Gefahrstoffen die CLP-Einstufung hat: eine amtliche Gefahreneinordnung.
 
 **Runde 3 (9. Dezember 2026):**
 - **Globus-Ebene „Rohstoffe“:** 108 Standorte für Gold, Silber, Diamanten und Seltene Erden:
@@ -96,6 +111,7 @@ erzeugt. Ein neuer Eintrag in der richtigen Datei genügt.
 | `src/data/mines.ts` | Rohstoffe (`COMMODITIES`), Standortarten (`SITE_KINDS`) und Abbau- und Industriestandorte (`MINING_SITES`) |
 | `src/data/animals.ts` | Tierarten (`ANIMALS`) mit Toten pro Jahr und Orte (`ANIMAL_SITES`) |
 | `src/data/explosives.ts` | Sprengstoffe einzeln (`EXPLOSIVES`) mit Typ, Nutzung, Regionen und GHS-Einstufung |
+| `src/data/pathogens.ts` | Krankheitserreger (`PATHOGENS`) mit Toten pro Jahr, Regionen, Übertragung, R₀, Letalität und Risikogruppe |
 | `scripts/check-data.ts` | Datenprüfung (IDs, Spannen, Quellen, Einheiten, Länder-IDs, CLP-Vorrangregel) |
 | `src/data/causes.ts` | Die 5 Ursachenkategorien und ihre Diagrammfarben |
 | `src/data/sources.ts` | Quellenkatalog |
@@ -390,6 +406,70 @@ automatisch alphabetisch in der Seitenleiste unter „Sprengstoffe“; Bausteine
 - Nicht aufnehmen: Mengenverhältnisse, Herstellung, Beschaffung, Zündung. Zusammensetzungen
   nur so weit, wie sie im Namen stehen („Hexogen mit Weichmacher“).
 
+### 3.5c Krankheitserreger (`pathogens.ts`)
+
+Übersicht `/erreger` (`PathogensPage.tsx`, Filter `?typ=virus&weg=aerosol`) und Steckbrief
+`/erreger/<id>` (`PathogenPage.tsx`); Bausteine in `src/components/PathogenFacts.tsx`, das
+Symbol je Übertragungsweg in `src/components/pathogen-icons.ts` (getrennt wegen der
+Fast-Refresh-Lint-Regel). Ein neuer Eintrag erscheint automatisch alphabetisch in der
+Seitenleiste unter „Krankheitserreger“.
+
+```ts
+{
+  id: "tollwut", name: "Tollwut", aliases: ["Rabies"],
+  kind: "virus",                   // "virus" | "bakterium" | "pilz" | "parasit" | "prion"
+  agent: "Rabiesvirus (Lyssavirus)",   // wissenschaftlicher Name
+  disease: "Tollwut: Hirnentzündung",
+  spread: "regional",              // "weltweit" | "regional" | "ausbrueche" | "ausgerottet"
+  summary: "Zwei bis vier Sätze.",
+  deathsPerYear: { low: 25_000, best: 59_000, high: 159_000 },  // oder null bei reinen Ausbrüchen
+  deathsYear: "Modellschätzung",   // Bezugsjahr oder Zeitraum, immer angeben
+  deathsNote: "Warum die Zahl so unsicher ist",
+  regions: [                       // Anteil an den weltweiten Toten, Summe rund 100 %
+    { name: "Südostasien", share: 0.6, note: "Indien allein rund 20.000 Tote" },
+    { name: "Europa", share: null, note: "Nur Einzelfälle" },   // null = keine Aufteilung bekannt
+  ],
+  transmission: ["tier"],          // aerosol · troepfchen · kontakt · wasser-nahrung · vektor
+                                   // blut · sexuell · mutter-kind · tier · umwelt
+  transmissionNote: "Wie die Übertragung praktisch abläuft, ein bis zwei Sätze.",
+  r0: { low: 1, high: 4 }, r0Note: "…",      // optional
+  cfr: { low: 99.9, high: 100 }, cfrNote: "…",   // Letalität in Prozent
+  incubation: "1 bis 3 Monate", contagious: "…",
+  reservoir: "Haushunde, Fledermäuse, Füchse.",
+  vaccine: "…", treatment: "…",
+  prevention: ["Was nachweislich wirkt"],
+  riskGroup: 3, riskGroupNote: "Risikogruppe 3 (**): keine Übertragung über die Luft.",
+  notifiable: true,                // Meldepflicht nach Infektionsschutzgesetz
+  cancers: ["…"],                  // nur bei krebserzeugenden Erregern
+  outbreaks: ["Jahr, Ort: Fälle und Tote"],
+  relatedIds: ["ebola"], animalIds: ["hund"],   // animalIds müssen in animals.ts existieren
+  confidence: "niedrig", sourceIds: ["who-rabies"],
+}
+```
+
+**Was hinein darf und was nicht:** Erregername, Krankheit, Toten pro Jahr, Regionen,
+Übertragungsweg, R₀, Letalität, Inkubationszeit, Reservoir, Impfung, Behandlung, Vorbeugung,
+Risikogruppe und Meldepflicht – alles aus WHO-Faktenblättern und amtlichen Einstufungen.
+**Nicht aufnehmen:** minimale Infektionsdosis (ID50), Anzucht, Anreicherung, Haltbarmachung,
+Hinweise zur gezielten Freisetzung. Das ist bei Erregern das Gegenstück zur tödlichen Dosis bei
+Giftstoffen, die dieses Projekt ebenfalls weglässt. Beide Erregerseiten sagen offen, dass die
+Infektionsdosis fehlt und warum.
+
+**Risikogruppe:** 2, 3 oder 4 nach Biostoffverordnung, Quelle ist die passende TRBA
+(460 Pilze, 462 Viren, 464 Parasiten, 466 Bakterien, über `baua.de`). Die Zusätze der TRBA
+(„(**)“ = keine Gefahr über die Luft) gehören in `riskGroupNote`, nicht in die Zahl. Die
+Quelle `trba` wird von `check:data` automatisch als verwendet gezählt, sobald `riskGroup` gesetzt ist.
+
+**Regeln für die Zahlen:**
+- `deathsYear` ist Pflicht. Todeszahlen für Erreger schwanken je nach Bezugsjahr stark
+  (Covid-19 2021 gegenüber 2024), und Pilz- und Resistenzzahlen sind Modellrechnungen.
+- Die Summe der `share`-Werte prüft `check:data`; 90 bis 110 Prozent gelten als in Ordnung,
+  weil die Anteile gerundet sind.
+- Erregerzahlen dürfen **nicht addiert** werden: Tuberkulose- und Pilztote werden teils auch bei
+  HIV gezählt, Krebstote stehen beim verursachenden Erreger. Die Übersichtsseite sagt das.
+- Bei Erregern ohne Jahreswert (Ebola, Marburg, Pocken) `deathsPerYear: null` setzen und die
+  Gesamtzahl aller Ausbrüche in `deathsNote` erklären.
+
 ### 3.6 Ereignisse (Katastrophen, Unglücke)
 
 **Noch kein eigener Datentyp.** Bisher stehen Ereignisse nur als Text in `summary` von Orten
@@ -481,6 +561,14 @@ Sprengstoffe; eigene Orte sind optional.
   Mirror Sri Lanka) sind Nachrichtenartikel.
 - **Sprengstoffe:** Einsatzregionen und Hersteller beschreiben den Stand 2025/26; Rüstungs-
   produktion ändert sich gerade schnell.
+- **Krankheitserreger:** Die regionalen Anteile sind gerundete redaktionelle Aufteilungen aus
+  WHO-Berichten, keine Originaltabellen; nur bei HIV und Malaria stehen von der Quelle direkt
+  berichtete Regionalzahlen. Besonders unsicher (`sehr-niedrig`): Pilze (reine Modellrechnung,
+  Pilztote stehen in keiner Todesursachenstatistik), Creutzfeldt-Jakob (hochgerechnet aus
+  Fällen pro Million), Milzbrand, Lassa und Epstein-Barr. Die Bakterienzahlen stammen aus der
+  GRAM-Studie für 2019 und sind „mit dem Erreger verbundene“ Todesfälle, nicht alle ursächlich.
+  Covid-19 steht als Mittel der Jahre 2020/21 (Übersterblichkeit) und ist damit nicht direkt
+  mit Jahreswerten anderer Erreger vergleichbar.
 - Länderprofile enthalten zeitgebundene Aussagen mit Jahr (z. B. Drogentote USA 2024,
   Stilfontein 2025, Syrien nach Dezember 2024); vor Veröffentlichung prüfen.
 
@@ -488,7 +576,10 @@ Sprengstoffe; eigene Orte sind optional.
 - Per `React.lazy` nachgeladen: Globus-Seite, Sprengstoff-Seiten, Quellenseite und auf der
   Produktseite die Karte `ProductCrossLinks` (sonst landen `mines.ts` und `animals.ts`,
   zusammen ≈ 120 kB, im Haupt-Bundle). `explosives.ts` (≈ 32 kB) ist im Haupt-Bundle, weil die
-  Seitenleiste die Stoffe auflistet. Das Haupt-Bundle liegt bei ≈ 740 kB; Vite warnt weiter.
+  Seitenleiste die Stoffe auflistet. Aus demselben Grund liegt auch `pathogens.ts` (≈ 96 kB) im
+  Haupt-Bundle, das dadurch von ≈ 740 kB auf ≈ 836 kB gewachsen ist; Vite warnt weiter. Wenn das
+  stört, wäre der nächste Schritt eine schlanke Indexdatei (nur ID, Name, Tote) für die
+  Seitenleiste, die `check:data` gegen die vollen Daten prüft.
   Neue Seiten, die große Daten brauchen, ebenfalls lazy laden.
 - Die Seitenleiste scrollt beim Seitenwechsel selbst zum aktiven Eintrag (`Sidebar.tsx`).
 - Globus-Komponenten: `Globe.tsx` zeichnet beliebige Punkte (`GlobePoint`: Form, Farbe, Ring,
@@ -499,6 +590,10 @@ Sprengstoffe; eigene Orte sind optional.
   ergänzt die fehlenden `.ts`-Endungen). Fehler brechen ab, Warnungen nicht. Offene Warnungen:
   Atrazin/Mancozeb/Seltene Erden ohne Zahl (gewollt), Ort Nyos ohne Quelle.
   UI-Tests gibt es nicht.
+- `baua.de` (Quelle `trba`) beantwortet automatisierte Aufrufe mit 403; die URL lässt sich nur
+  im Browser prüfen. Alle übrigen Erregerquellen wurden am 9. Dezember 2026 mit Status 200 geprüft.
+- Die Quellen `fenner-1996` (Quallen) und `conversation-crocs` (Skorpione, Chippaux) tragen
+  irreführende IDs bzw. einen fehlenden Titel; beim nächsten Aufräumen umbenennen.
 - Kein Git-Repository.
 
 ---

@@ -42,6 +42,11 @@ const GROUPS: { title: string; text: string; ids: string[] }[] = [
     ids: ["mew-2017", "knipe-2017", "who-hhp", "pan-international", "eu-pesticides-db", "epa-pesticides", "iarc-glyphosate", "pops"],
   },
   {
+    title: "Krankheitserreger",
+    text: "Toten pro Jahr, regionale Verteilung, Übertragung und Risikogruppen der Erreger.",
+    ids: ["who-tb", "unaids", "who-hiv", "who-hepatitis", "who-influenza", "who-covid", "who-excess", "who-measles", "who-cholera", "who-typhoid", "who-plague", "who-anthrax", "who-yellowfever", "who-ebola", "who-marburg", "who-lassa", "who-smallpox", "fenner-1988", "who-hpv", "who-diarrhoea", "who-amr", "gram", "who-fungal", "gaffi", "iarc-infections", "iarc-globocan", "cjd-surveillance", "who-prion", "rki", "trba", "who-malaria", "who-dengue", "who-rabies", "who-vector", "gbd"],
+  },
+  {
     title: "Gefahrstoffe",
     text: "GHS-Einstufung mit H- und P-Sätzen; PubChem bietet eine maschinenlesbare API.",
     ids: ["echa-cl", "gestis", "pubchem"],

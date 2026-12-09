@@ -20,6 +20,13 @@ const ExplosivesPage = lazy(() =>
 const ExplosivePage = lazy(() =>
   import("@/pages/ExplosivePage").then((m) => ({ default: m.ExplosivePage }))
 )
+// Erregerseiten ziehen die Tierdaten für die Überträger nach
+const PathogensPage = lazy(() =>
+  import("@/pages/PathogensPage").then((m) => ({ default: m.PathogensPage }))
+)
+const PathogenPage = lazy(() =>
+  import("@/pages/PathogenPage").then((m) => ({ default: m.PathogenPage }))
+)
 
 export default function App() {
   return (
@@ -55,7 +62,23 @@ export default function App() {
               </Suspense>
             }
           />
-          <Route path="methodik" element={<MethodologyPage />} />
+            <Route
+              path="erreger"
+              element={
+                <Suspense fallback={<p className="text-muted-foreground">Wird geladen …</p>}>
+                  <PathogensPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="erreger/:id"
+              element={
+                <Suspense fallback={<p className="text-muted-foreground">Wird geladen …</p>}>
+                  <PathogenPage />
+                </Suspense>
+              }
+            />
+            <Route path="methodik" element={<MethodologyPage />} />
             <Route
               path="quellen"
               element={

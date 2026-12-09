@@ -9,6 +9,7 @@ import { ANIMAL_SITES, ANIMALS } from "../src/data/animals.ts"
 import { EXPLOSIVES } from "../src/data/explosives.ts"
 import { HOTSPOTS } from "../src/data/hotspots.ts"
 import { COMMODITIES, MINING_SITES } from "../src/data/mines.ts"
+import { PATHOGENS } from "../src/data/pathogens.ts"
 import { PRODUCTS } from "../src/data/products.ts"
 import { REGION_PROFILES, REGION_THEMES } from "../src/data/regions.ts"
 import { SOURCES } from "../src/data/sources.ts"
@@ -168,6 +169,43 @@ for (const e of EXPLOSIVES) {
   checkSources(e.sourceIds, at)
 }
 
+// Krankheitserreger
+dupes(PATHOGENS.map((p) => p.id), "Erreger")
+const PATHOGEN_IDS = new Set(PATHOGENS.map((p) => p.id))
+for (const p of PATHOGENS) {
+  const at = `Erreger ${p.id}`
+  if (!/^[a-z0-9-]+$/.test(p.id)) err(at, "ID nur aus Kleinbuchstaben, Ziffern und Bindestrich")
+  if (p.deathsPerYear) checkRange(p.deathsPerYear, `${at} deathsPerYear`)
+  else if (!p.deathsNote) warn(at, "keine Zahl und keine Begründung")
+  if (p.transmission.length === 0) err(at, "kein Übertragungsweg")
+  dupes(p.transmission, `${at} Übertragungswege`)
+  if (p.regions.length === 0) err(at, "keine regionale Aufschlüsselung")
+  dupes(p.regions.map((r) => r.name), `${at} Regionen`)
+  let share = 0
+  for (const r of p.regions) {
+    if (r.share !== null) {
+      if (r.share < 0 || r.share > 1) err(`${at}/${r.name}`, `Anteil ${r.share} liegt nicht zwischen 0 und 1`)
+      share += r.share
+    }
+    if (r.deathsPerYear) checkRange(r.deathsPerYear, `${at}/${r.name}`)
+  }
+  // Anteile sind gerundet; grobe Abweichungen deuten auf eine vergessene oder doppelte Region
+  if (share > 0 && (share < 0.9 || share > 1.1))
+    warn(at, `Summe der Regionalanteile ${Math.round(share * 100)} % statt rund 100 %`)
+  if (p.r0 && !(p.r0.low <= p.r0.high)) err(at, "R₀-Spanne nicht geordnet")
+  if (p.cfr && !(p.cfr.low <= p.cfr.high)) err(at, "Letalitätsspanne nicht geordnet")
+  if (p.cfr && (p.cfr.low < 0 || p.cfr.high > 100)) err(at, "Letalität muss zwischen 0 und 100 % liegen")
+  if (p.prevention.length === 0) err(at, "keine Vorbeugung genannt")
+  for (const id of p.relatedIds ?? []) {
+    if (!PATHOGEN_IDS.has(id)) err(at, `unbekannter verwandter Erreger „${id}“`)
+    if (id === p.id) err(at, "verweist auf sich selbst")
+  }
+  for (const id of p.animalIds ?? []) if (!ANIMAL_IDS.has(id)) err(at, `unbekannte Tierart „${id}“`)
+  for (const id of p.hotspotIds ?? []) if (!HOTSPOT_IDS.has(id)) err(at, `unbekannter Ort „${id}“`)
+  if (p.riskGroup) used.add("trba")
+  checkSources(p.sourceIds, at)
+}
+
 // Regionen
 for (const t of REGION_THEMES) {
   dupes(t.categories.map((c) => c.id), `Thema ${t.id}`)
@@ -193,6 +231,6 @@ for (const s of SOURCES) if (!used.has(s.id)) warn(`Quelle ${s.id}`, "wird nirge
 for (const w of warnings) console.warn(`⚠ ${w}`)
 for (const e of errors) console.error(`✖ ${e}`)
 console.log(
-  `\n${PRODUCTS.length} Produkte, ${HOTSPOTS.length} Orte, ${REGION_PROFILES.length} Länderprofile, ${MINING_SITES.length} Abbau- und Industriestandorte, ${ANIMALS.length} Tierarten an ${ANIMAL_SITES.length} Orten, ${EXPLOSIVES.length} Sprengstoffe, ${SOURCES.length} Quellen: ${errors.length} Fehler, ${warnings.length} Warnungen`
+  `\n${PRODUCTS.length} Produkte, ${HOTSPOTS.length} Orte, ${REGION_PROFILES.length} Länderprofile, ${MINING_SITES.length} Abbau- und Industriestandorte, ${ANIMALS.length} Tierarten an ${ANIMAL_SITES.length} Orten, ${EXPLOSIVES.length} Sprengstoffe, ${PATHOGENS.length} Erreger, ${SOURCES.length} Quellen: ${errors.length} Fehler, ${warnings.length} Warnungen`
 )
 process.exit(errors.length ? 1 : 0)
