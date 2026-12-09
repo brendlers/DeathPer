@@ -17,7 +17,7 @@ rechnet Todesfälle in Lieferketten und bei der Nutzung auf einzelne Produkte um
 | Start | `npm run dev` (Port 5173) |
 | Prüfen | `npm run check:data` (Datenkonsistenz), `npm run build` (inkl. Typprüfung) und `npm run lint` |
 | Sprache | Gesamte Oberfläche und alle Daten auf **Deutsch** |
-| Git | GitHub `brendlers/deathper`, Branch `main`; jeder Push baut GitHub Pages (`.github/workflows/pages.yml`) |
+| Git | GitHub `brendlers/DeathPer`, Branch `main`; jeder Push baut und veröffentlicht GitHub Pages (`.github/workflows/pages.yml`) → https://brendlers.github.io/DeathPer/ |
 
 **Seiten:** Startseite `/` (ASCII-Totenkopf, Kennzahlen, Globus) · Entdecken `/entdecken`
 (Tag-Auswahl + Produktkarten) · Produktseite (Rechner, Ursachenanalyse, Todesursachen,
